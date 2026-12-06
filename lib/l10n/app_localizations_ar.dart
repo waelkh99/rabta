@@ -1430,4 +1430,141 @@ class LAr extends L {
   @override
   String get guideTip =>
       'نصيحة: اكتب كل خطوة ببساطة، كما تشرحها لموظف جديد، ووضّح كل ما يهمك. المساعد يفعل ما تكتبه بالضبط، لا أكثر.';
+
+  @override
+  String get comments => 'التعليقات';
+
+  @override
+  String get commentsByPost => 'حسب المنشور';
+
+  @override
+  String get commentsNewest => 'أحدث التعليقات';
+
+  @override
+  String get commentsEmptyTitle => 'لا توجد تعليقات بعد';
+
+  @override
+  String get commentsEmptyBody =>
+      'تصل هنا التعليقات على منشوراتك وإعلاناتك في فيسبوك وإنستغرام عندما يكتبها الناس.';
+
+  @override
+  String get commentsFailed => 'تعذّر تحميل التعليقات.';
+
+  @override
+  String get commentsRetry => 'حاول مرة أخرى';
+
+  @override
+  String commentsReconnect(String names) {
+    return 'لتصلك التعليقات من $names، أعد ربط الحساب مرة واحدة ووافق على صلاحيات التعليقات.';
+  }
+
+  @override
+  String commentsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تعليق',
+      many: '$count تعليقاً',
+      few: '$count تعليقات',
+      two: 'تعليقان',
+      one: 'تعليق واحد',
+      zero: 'لا تعليقات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get commentAd => 'إعلان';
+
+  @override
+  String get commentPostUntitled => 'منشور بلا نص';
+
+  @override
+  String get commentShop => 'أنت';
+
+  @override
+  String get commentSomeone => 'مستخدم';
+
+  @override
+  String get commentReply => 'رد';
+
+  @override
+  String get commentReplyPrivately => 'رسالة خاصة';
+
+  @override
+  String get commentHide => 'إخفاء';
+
+  @override
+  String get commentUnhide => 'إظهار';
+
+  @override
+  String get commentDelete => 'حذف';
+
+  @override
+  String get commentLike => 'إعجاب';
+
+  @override
+  String get commentUnlike => 'إلغاء الإعجاب';
+
+  @override
+  String get commentHidden => 'مخفي';
+
+  @override
+  String get commentLiked => 'أعجبك';
+
+  @override
+  String get commentPrivateSent => 'أُرسلت له رسالة خاصة';
+
+  @override
+  String get commentOpenConversation => 'افتح المحادثة';
+
+  @override
+  String commentReplyingTo(String name) {
+    return 'رد علني على $name';
+  }
+
+  @override
+  String commentPrivateTo(String name) {
+    return 'رسالة خاصة إلى $name';
+  }
+
+  @override
+  String get commentReplyHint => 'اكتب ردك';
+
+  @override
+  String get commentPublicNote => 'هذا الرد يراه الجميع تحت المنشور.';
+
+  @override
+  String get commentPrivateNote =>
+      'تصله كرسالة خاصة، وتُفتح محادثته في الرسائل. يمكنك المتابعة بعد أن يرد.';
+
+  @override
+  String get commentCancel => 'إلغاء';
+
+  @override
+  String get commentDeleteTitle => 'حذف هذا التعليق؟';
+
+  @override
+  String get commentDeleteBody => 'يُحذف عند الجميع، ولا يمكن التراجع عن ذلك.';
+
+  @override
+  String get commentPickPost => 'اختر منشوراً لترى تعليقاته.';
+
+  @override
+  String get commentFailedPrivateUsed =>
+      'أُرسلت رسالة خاصة لهذا التعليق من قبل، وميتا تسمح برسالة واحدة فقط.';
+
+  @override
+  String get commentFailedPrivateExpired =>
+      'ميتا تسمح بالرسالة الخاصة خلال 7 أيام من التعليق فقط.';
+
+  @override
+  String get commentFailedNotSupported =>
+      'إنستغرام لا يسمح بهذا من خارج تطبيقه.';
+
+  @override
+  String get commentFailedNotFound => 'هذا التعليق لم يعد موجوداً.';
+
+  @override
+  String get commentFailedRejected => 'لم تقبل المنصة هذا، ولم يتغيّر شيء.';
 }

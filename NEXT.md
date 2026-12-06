@@ -13,14 +13,55 @@ https://inboxara.app, functions and web both deployed. WhatsApp's App Review
 end to end was skipped by the owner — watch the first seller's. **All three
 webhooks now point at production** (Messenger and Instagram moved 16 Nov).
 The first real Instagram DM arrived and was answered on 16 Nov.
+**The Instagram/Messenger App Review is approved** (reported by the owner
+6 Dec): all three channels now have Advanced Access, so any seller can connect
+without a role on the app.
 
-**Waiting on Meta — the Instagram/Messenger App Review, submitted 17 November**
-(seven permissions; WhatsApp's two renewed alongside; "most within 20 days").
-What was sent is in `docs/APP-REVIEW-MESSAGING.md`. If Meta asks a question or
-rejects, read it with the owner before replying. Likeliest question: a tester
-account — the owner chose not to give one (a second personal Facebook account
-in their own name was refused and would break Facebook's one-account rule);
-the texts offer to add the reviewer's own account as a Tester.
+**Comments — built and live on production 6 December; real comments not yet
+tested.** Planned and settled with
+the owner (DECISIONS 6 Dec, CHECKLIST §17): Facebook and Instagram, posts and
+ads; a Comments screen grouped by post with a switch to newest; public reply,
+private reply, hide, delete, like (Facebook); no assistant on comments.
+Backend 577 tests and Flutter 293 pass, new ones shown failing. **Next, in
+order:**
+1. ~~Apply the migration to staging~~ **done 6 Dec**; functions deployed to
+   staging by the owner. **Production migration applied 6 Dec** (Management
+   API, checked). **Production functions deployed** by the owner 6 Dec 20:02
+   (`comment-action` v1, `meta-oauth` v11, `meta-webhook` v9). The reconnect
+   at 20:01 came just before, so it ran the old code (no `feed`, no scopes).
+   Web app deployed by Claude 6 Dec (`tool\deploy.ps1`, deployment 9fc10b12;
+   inboxara.app serves it; redeployed as 18f67871 because the first build
+   lacked the icon font — a local test server held `build/web` open).
+   **Reconnected by the owner 20:09, checked:** `feed` subscribed, all three
+   comment permissions recorded on Rabta App and djangus_w. Next: real
+   comments on a post and an ad, then every action.
+2. ~~See the screen in Playwright~~ **seen 6 Dec**, both languages, both
+   widths, with made-up comments (CHECKLIST §17).
+3. ~~Owner: add the two Page permissions to login configuration
+   1063344539629710.~~ **Done 6 Dec:** the "Manage everything on your Page"
+   use case added (the Messenger use case does not offer them), with
+   `pages_manage_engagement` and `pages_read_user_content` added to it ("Add
+   to app review" on that page — a draft, not submitted) and ticked in the
+   configuration with `instagram_manage_comments`. `feed` (Page) and
+   `comments` (Instagram) ticked under Webhooks and the owner's account
+   reconnected, also 6 Dec — but production still ran the old `meta-oauth`,
+   which does not subscribe the Page to `feed`. **The webhooks point at
+   production**, so after production has the new code, **reconnect once
+   more**. Until then production's old webhook ignores comments harmlessly.
+4. End to end with the owner's own Page and Instagram, on a post and on an ad.
+   Unverified until then: how a Facebook ad comment is marked (`is_published` /
+   `promotion_status`), whether Instagram sends comment webhooks before
+   Advanced Access, and which id a private reply's echo carries (if not the
+   customer's, an empty conversation could appear).
+5. Production, then App Review (`docs/APP-REVIEW-COMMENTS.md`).
+
+The store/platform discussion of 30 Nov is in the owner's PDF "Platform points
+for discussion" (not in the repo).
+
+~~**Waiting on Meta — the Instagram/Messenger App Review, submitted 17 November**~~
+**Approved (reported 6 Dec)** — the seven permissions submitted 17 Nov, with
+WhatsApp's two renewed alongside. What was sent is in
+`docs/APP-REVIEW-MESSAGING.md`.
 
 **After the decision, in order:**
 1. ~~Build fix (a)~~ **Built 17 Nov:** migration
@@ -35,12 +76,18 @@ the texts offer to add the reviewer's own account as a Tester.
    their account's shop. **`SUPABASE_DB_PASSWORD` in `.env.prod` is wrong**
    (owner chose not to reset it), so `db push` cannot reach production; use the
    Management API route. CLI 3.1 needs `--remote` or it targets a local stack.
-2. Remove "Manage comments" (`instagram_manage_comments`) from login
-   configuration 1063344539629710 — it still appears on Meta's permission
-   screen though it is not used or requested.
-3. Change the demo shop's password (it went to Meta's reviewers) and its
-   `demo@rabta.chat` login.
-4. On approval: a DM from an account with no role on the app, end to end.
+2. ~~Remove "Manage comments" (`instagram_manage_comments`) from login
+   configuration 1063344539629710.~~ **On hold (30 Nov):** comments may become
+   a feature (below), which would need it.
+3. ~~Change the demo shop's password~~ **Changed 6 Dec** (it went to Meta's
+   reviewers): the new one is `DEMO_PASSWORD` in `supabase/.env.prod`, never in
+   this file (the repo is public). Checked: the new one signs in, the old one
+   is refused. Changed through the admin API only — **not** `npm run
+   demo-shop`, which empties and re-seeds the demo workspace and would drop the
+   Rabta App Page and djangus_w connected there for the review. Still open: the
+   `demo@rabta.chat` login itself (owner to choose the new address).
+4. ~~A DM from an account with no role on the app, end to end, on Instagram
+   and on Messenger.~~ **Passed on both, reported by the owner 6 Dec.**
 
 **Supabase free plan pauses idle projects** (owner had to restore them, 17 Nov).
 `.github/workflows/keep-alive.yml` asks both projects for a row once a day and
@@ -55,7 +102,8 @@ command line needs `SUPABASE_ACCESS_TOKEN` from `.env.prod`); the browser
 for Playwright is headed, and the owner signs in to it.
 
 **Can be done meanwhile, owner decides the order:**
-- **Second App Review — Instagram and Messenger:** corrected 16 Nov against
+- **Second App Review — Instagram and Messenger (approved, reported 6 Dec):**
+  corrected 16 Nov against
   Meta's Messenger Platform overview — the Facebook Login route (DECISIONS,
   15 Sept) needs `pages_show_list`, `pages_manage_metadata`, `pages_messaging`,
   `pages_read_engagement`, `business_management` (a dependency of
@@ -64,6 +112,13 @@ for Playwright is headed, and the owner signs in to it.
   are Instagram Login's, which this app does not use. Webhook moved and unused
   permissions removed (16 Nov); `ads_management` stays, required by the use
   case — never submit it.
+- **WhatsApp error 131042 (no payment method) is not handled** (found 30 Nov).
+  Since 1 Oct 2026 Meta charges replies inside the 24-hour window beyond 1,000
+  a month per number, billed to the seller's own WhatsApp account (Tech
+  Provider: no credit line). A seller with no card gets failed sends past
+  that. Show it to the seller ("add a payment method in WhatsApp Manager")
+  instead of a silent failure. Rates are from vendor sites; confirm on Meta's
+  pricing page.
 - **2FA** for the business portfolio's admins.
 - ~~Two pending invitations with full access to the business portfolio, to
   `@tmpbox.net` addresses.~~ Revoked by the owner, 16 Nov.
@@ -640,3 +695,15 @@ source linked.
   WhatsApp. Seen on the way: the closed-window order live (a new DM at the top
   of "Waiting for a reply"), Messenger end to end on production with the
   customer's name and photo.
+- 2026-12-06 — **Instagram/Messenger App Review approved** (reported by the
+  owner); a DM end to end from an account with no role on the app passed on
+  Instagram and Messenger (owner). Demo password changed (in
+  `supabase/.env.prod` only). **Comments planned, built and shipped:**
+  decisions settled with the owner (DECISIONS 6 Dec), migration
+  `20261206000001_comments.sql` on staging and production, `comment-action`
+  new, `meta-webhook`/`meta-oauth` updated, Comments screen; 577 backend and
+  293 Flutter tests, new ones shown failing; seen in Playwright both languages
+  and widths; owner added the Page use case and webhook fields and
+  reconnected (checked). Sample comments seeded in the demo shop. Next: real
+  comments on a post and an ad, every action checked on Meta, then the
+  comments App Review (`docs/APP-REVIEW-COMMENTS.md`).

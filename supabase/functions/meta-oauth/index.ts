@@ -68,7 +68,10 @@ const REDIRECT_URI =
   `${Deno.env.get("SUPABASE_URL")!.replace(/\/$/, "")}/functions/v1/meta-oauth/callback`;
 
 // Subscribing the Page to these is what makes messages arrive at all.
-const SUBSCRIBED_FIELDS = "messages,messaging_postbacks,message_echoes";
+// `feed` brings comments on the Page's posts and ads (6 December 2026). It
+// needs pages_read_user_content; without it Meta accepts the subscription
+// and simply sends no comments.
+const SUBSCRIBED_FIELDS = "messages,messaging_postbacks,message_echoes,feed";
 
 const APP_SECRET = Deno.env.get("META_APP_SECRET") ?? "";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
@@ -405,7 +408,7 @@ Messenger conversations can reach Inboxara.`,
   for (const page of pages) {
     // Meta can return a Page without a name. Null is what the column means by
     // "no name", and undefined would silently drop the field from the write.
-    await connect(workspaceId, "messenger", page.id, page.name ?? null, page.access_token);
+    await connect(workspaceId, "messenger", page.id, page.name ?? null, page.access_token, null, granted.scopes);
     report.push(`Messenger: ${page.name} (${page.id})`);
 
     const subscribe = await subscribePage(
@@ -444,6 +447,8 @@ Messenger conversations can reach Inboxara.`,
         instagram.id,
         instagram.username ?? null,
         page.access_token,
+        null,
+        granted.scopes,
       );
       report.push(`Instagram: ${instagram.username ?? instagram.id} (${instagram.id})`);
     } else {
@@ -630,6 +635,7 @@ async function connect(
   name: string | null,
   accessToken: string,
   businessAccountId: string | null = null,
+  grantedScopes?: string[],
 ): Promise<void> {
   const { data: account, error } = await supabase
     .from("connected_accounts")
@@ -644,6 +650,8 @@ async function connect(
         // old status and read as disconnected while messages arrived.
         status: "active",
         business_account_id: businessAccountId,
+        // Left as it was when not known (WhatsApp's signup does not read them).
+        ...(grantedScopes ? { granted_scopes: grantedScopes } : {}),
       },
       { onConflict: "platform,external_id" },
     )

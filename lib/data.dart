@@ -206,6 +206,7 @@ class Account {
     required this.platform,
     required this.name,
     required this.status,
+    this.grantedScopes,
   });
 
   final String id;
@@ -218,13 +219,174 @@ class Account {
 
   bool get receiving => status == 'active';
 
+  /// What the seller granted when they last connected. Null for an account
+  /// connected before this was recorded, which never granted comments.
+  final List<String>? grantedScopes;
+
+  /// Whether comments on this account's posts can reach Inboxara. An account
+  /// connected before comments existed has to be connected again.
+  bool get commentsAllowed {
+    final scopes = grantedScopes ?? const <String>[];
+    return switch (platform) {
+      'messenger' => scopes.contains('pages_read_user_content') &&
+          scopes.contains('pages_manage_engagement'),
+      'instagram' => scopes.contains('instagram_manage_comments'),
+      _ => false,
+    };
+  }
+
   factory Account.fromRow(Map<String, dynamic> row) => Account(
         id: row['id'] as String,
         platform: row['platform'] as String,
         name: row['name'] as String?,
         status: (row['status'] as String?) ?? 'active',
+        grantedScopes: (row['granted_scopes'] as List?)?.cast<String>(),
       );
 }
+
+/// A post or ad that customers are commenting on. Only posts with comments
+/// are stored: this is the list of where people are talking, not the feed.
+class Post {
+  Post({
+    required this.id,
+    required this.platform,
+    required this.isAd,
+    required this.adTitle,
+    required this.caption,
+    required this.thumbnailUrl,
+    required this.permalink,
+    required this.lastCommentAt,
+    required this.commentCount,
+  });
+
+  final String id;
+  final String platform;
+  final bool isAd;
+  final String? adTitle;
+  final String? caption;
+  final String? thumbnailUrl;
+  final String? permalink;
+  final DateTime? lastCommentAt;
+  final int commentCount;
+
+  /// What the post is called on screen: its caption, or the ad's title.
+  String? get title {
+    final words = caption?.trim();
+    if (words != null && words.isNotEmpty) return words;
+    return adTitle;
+  }
+
+  factory Post.fromRow(Map<String, dynamic> row) => Post(
+        id: row['id'] as String,
+        platform: (row['connected_accounts'] as Map)['platform'] as String,
+        isAd: row['is_ad'] as bool? ?? false,
+        adTitle: row['ad_title'] as String?,
+        caption: row['caption'] as String?,
+        thumbnailUrl: row['thumbnail_url'] as String?,
+        permalink: row['permalink'] as String?,
+        lastCommentAt: _time(row['last_comment_at']),
+        commentCount: row['comment_count'] as int? ?? 0,
+      );
+}
+
+/// One comment, from a customer or from the shop itself.
+class Comment {
+  Comment({
+    required this.id,
+    required this.postId,
+    required this.externalId,
+    required this.parentExternalId,
+    required this.authorName,
+    required this.fromShop,
+    required this.text,
+    required this.attachmentUrl,
+    required this.sentAt,
+    required this.hidden,
+    required this.liked,
+    required this.privateReplyConversationId,
+    required this.privateReplyAt,
+    this.post,
+  });
+
+  final String id;
+  final String postId;
+  final String externalId;
+  final String? parentExternalId;
+  final String? authorName;
+  final bool fromShop;
+  final String? text;
+  final String? attachmentUrl;
+  final DateTime sentAt;
+  final bool hidden;
+  final bool liked;
+  final String? privateReplyConversationId;
+  final DateTime? privateReplyAt;
+
+  /// Only on the newest-comments list, where each row shows its post.
+  final Post? post;
+
+  /// Meta allows one private reply per comment, within 7 days of it.
+  bool canReplyPrivately({DateTime? now}) =>
+      !fromShop &&
+      privateReplyAt == null &&
+      (now ?? DateTime.now()).difference(sentAt) <= const Duration(days: 7);
+
+  factory Comment.fromRow(Map<String, dynamic> row) => Comment(
+        id: row['id'] as String,
+        postId: row['post_id'] as String,
+        externalId: row['external_id'] as String,
+        parentExternalId: row['parent_external_id'] as String?,
+        authorName: row['author_name'] as String?,
+        fromShop: row['from_shop'] as bool? ?? false,
+        text: row['text'] as String?,
+        attachmentUrl: row['attachment_url'] as String?,
+        sentAt: _time(row['sent_at'])!,
+        hidden: row['hidden'] as bool? ?? false,
+        liked: row['liked'] as bool? ?? false,
+        privateReplyConversationId: row['private_reply_conversation_id'] as String?,
+        privateReplyAt: _time(row['private_reply_at']),
+        post: row['posts'] is Map ? Post.fromRow((row['posts'] as Map).cast<String, dynamic>()) : null,
+      );
+}
+
+/// A post's comments as a thread: each top-level comment followed by its
+/// replies, oldest first, as Facebook and Instagram show them. A reply whose
+/// comment is not here — it predates the connection — is shown as top-level
+/// rather than lost.
+List<({Comment comment, bool isReply})> threadComments(List<Comment> comments) {
+  final sorted = [...comments]..sort((a, b) => a.sentAt.compareTo(b.sentAt));
+  final ids = {for (final c in sorted) c.externalId};
+  final replies = <String, List<Comment>>{};
+  final top = <Comment>[];
+  for (final c in sorted) {
+    final parent = c.parentExternalId;
+    if (parent != null && ids.contains(parent)) {
+      (replies[parent] ??= []).add(c);
+    } else {
+      top.add(c);
+    }
+  }
+  return [
+    for (final c in top) ...[
+      (comment: c, isReply: false),
+      for (final r in replies[c.externalId] ?? const <Comment>[]) (comment: r, isReply: true),
+    ],
+  ];
+}
+
+/// A comment action that was not done, and why — as the code the function
+/// returned, like [SendRefused].
+class CommentRefused implements Exception {
+  const CommentRefused(this.reason);
+
+  final String reason;
+
+  @override
+  String toString() => 'CommentRefused($reason)';
+}
+
+DateTime? _time(Object? value) =>
+    value is String ? DateTime.parse(value).toUtc() : null;
 
 /// One thing the seller sells.
 ///
@@ -1638,7 +1800,7 @@ class Inbox {
   Future<List<Account>> accounts() async {
     final rows = await _db
         .from('connected_accounts')
-        .select('id, platform, name, status')
+        .select('id, platform, name, status, granted_scopes')
         .order('connected_at', ascending: true);
 
     return rows.map(Account.fromRow).toList();
@@ -2213,6 +2375,67 @@ class Inbox {
       // such rather than as a refusal by Meta, because the two want different
       // things from the seller.
       throw const SendRefused('unreachable');
+    }
+  }
+
+  static const _postColumns =
+      'id, is_ad, ad_title, caption, thumbnail_url, permalink, last_comment_at, '
+      'comment_count, connected_accounts!inner(platform)';
+
+  static const _commentColumns =
+      'id, post_id, external_id, parent_external_id, author_name, from_shop, '
+      'text, attachment_url, sent_at, hidden, liked, '
+      'private_reply_conversation_id, private_reply_at';
+
+  /// Posts people are commenting on, the most recent conversation first. A
+  /// post whose every comment was deleted drops off.
+  Future<List<Post>> posts() async {
+    final rows = await _db
+        .from('posts')
+        .select(_postColumns)
+        .gt('comment_count', 0)
+        .order('last_comment_at', ascending: false)
+        .limit(200);
+    return rows.map(Post.fromRow).toList();
+  }
+
+  /// One post's comments, deleted ones left out.
+  Future<List<Comment>> comments(String postId) async {
+    final rows = await _db
+        .from('comments')
+        .select(_commentColumns)
+        .eq('post_id', postId)
+        .isFilter('deleted_at', null)
+        .order('sent_at', ascending: true);
+    return rows.map(Comment.fromRow).toList();
+  }
+
+  /// Customers' newest comments across every post, each with its post.
+  Future<List<Comment>> newestComments() async {
+    final rows = await _db
+        .from('comments')
+        .select('$_commentColumns, posts!inner($_postColumns)')
+        .isFilter('deleted_at', null)
+        .eq('from_shop', false)
+        .order('sent_at', ascending: false)
+        .limit(200);
+    return rows.map(Comment.fromRow).toList();
+  }
+
+  /// Replies, hides, deletes or likes a comment, through the comment-action
+  /// function, which holds the token. Throws [CommentRefused] with a code.
+  Future<void> commentAction(String commentId, String action, {String text = ''}) async {
+    try {
+      await _db.functions.invoke(
+        'comment-action',
+        body: {'comment': commentId, 'action': action, 'text': text},
+      );
+    } on FunctionException catch (error) {
+      final details = error.details;
+      final reason = details is Map ? details['reason'] : null;
+      throw CommentRefused(reason is String ? reason : 'unreachable');
+    } catch (_) {
+      throw const CommentRefused('unreachable');
     }
   }
 

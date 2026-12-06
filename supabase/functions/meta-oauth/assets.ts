@@ -12,13 +12,21 @@ export interface Granted {
   instagramIds: string[];
   /** WhatsApp Business Accounts. Their numbers are listed separately. */
   whatsappIds: string[];
+  /**
+   * Every permission granted, by name. Stored on the account so the Comments
+   * screen can tell a seller connected before comments existed to connect
+   * again (migration 20261206000001).
+   */
+  scopes: string[];
 }
 
 export function assetsFromScopes(scopes: unknown): Granted {
   const found = { pages_: new Set<string>(), instagram_: new Set<string>(), whatsapp_: new Set<string>() };
+  const names = new Set<string>();
 
   for (const scope of Array.isArray(scopes) ? scopes : []) {
     const name = String((scope as { scope?: unknown })?.scope ?? "");
+    if (name) names.add(name);
     const prefix = (Object.keys(found) as (keyof typeof found)[]).find((p) => name.startsWith(p));
     if (!prefix) continue;
     for (const id of (scope as { target_ids?: unknown[] }).target_ids ?? []) found[prefix].add(String(id));
@@ -28,6 +36,7 @@ export function assetsFromScopes(scopes: unknown): Granted {
     pageIds: [...found.pages_],
     instagramIds: [...found.instagram_],
     whatsappIds: [...found.whatsapp_],
+    scopes: [...names].sort(),
   };
 }
 

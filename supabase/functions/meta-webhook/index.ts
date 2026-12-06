@@ -11,7 +11,8 @@
 
 import { createClient } from "jsr:@supabase/supabase-js@2.116.0";
 import { verifyMetaSignature } from "./signature.ts";
-import { parseWebhookPayload } from "./parse.ts";
+import { parseComments, parseWebhookPayload } from "./parse.ts";
+import { createCommentStore, processComment } from "./comments.ts";
 import {
   autoReply,
   createSupabaseStore,
@@ -43,6 +44,7 @@ const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
 const store = createSupabaseStore(supabase);
 const sweepStore = createSweepStore(supabase);
 const outcomeStore = createOutcomeStore(supabase);
+const commentStore = createCommentStore(supabase);
 const log = createLog(supabase, "meta-webhook");
 
 Deno.serve(async (request: Request) => {
@@ -248,6 +250,25 @@ async function processStoredEvent(
         }
       } catch (cause) {
         await log("error", "ai_crashed", { event: eventId, error: describe(cause) }, outcome.workspaceId);
+      }
+    }
+
+    // Comments on posts and ads, from the same delivery's `changes`. Stored
+    // and nothing more: the assistant does not answer comments. Each is held
+    // to the rule above — one that fails is logged, and the event still
+    // finishes, because the messages in it are already stored.
+    const parsedComments = parseComments(payload);
+    if (parsedComments.skipped.length > 0) {
+      console.log(`Event ${eventId}: skipped ${parsedComments.skipped.length} feed changes`, parsedComments.skipped);
+    }
+    for (const comment of parsedComments.comments) {
+      try {
+        const result = await processComment(commentStore, comment);
+        if (result === "unknown-account") {
+          await log("info", "unknown_account", { event: eventId, account: comment.accountExternalId });
+        }
+      } catch (cause) {
+        await log("error", "comment_failed", { event: eventId, comment: comment.externalId, error: describe(cause) });
       }
     }
 

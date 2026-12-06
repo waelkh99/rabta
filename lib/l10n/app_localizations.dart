@@ -2604,6 +2604,234 @@ abstract class L {
   /// In ar, this message translates to:
   /// **'نصيحة: اكتب كل خطوة ببساطة، كما تشرحها لموظف جديد، ووضّح كل ما يهمك. المساعد يفعل ما تكتبه بالضبط، لا أكثر.'**
   String get guideTip;
+
+  /// No description provided for @comments.
+  ///
+  /// In ar, this message translates to:
+  /// **'التعليقات'**
+  String get comments;
+
+  /// No description provided for @commentsByPost.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسب المنشور'**
+  String get commentsByPost;
+
+  /// No description provided for @commentsNewest.
+  ///
+  /// In ar, this message translates to:
+  /// **'أحدث التعليقات'**
+  String get commentsNewest;
+
+  /// No description provided for @commentsEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد تعليقات بعد'**
+  String get commentsEmptyTitle;
+
+  /// No description provided for @commentsEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصل هنا التعليقات على منشوراتك وإعلاناتك في فيسبوك وإنستغرام عندما يكتبها الناس.'**
+  String get commentsEmptyBody;
+
+  /// No description provided for @commentsFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل التعليقات.'**
+  String get commentsFailed;
+
+  /// No description provided for @commentsRetry.
+  ///
+  /// In ar, this message translates to:
+  /// **'حاول مرة أخرى'**
+  String get commentsRetry;
+
+  /// No description provided for @commentsReconnect.
+  ///
+  /// In ar, this message translates to:
+  /// **'لتصلك التعليقات من {names}، أعد ربط الحساب مرة واحدة ووافق على صلاحيات التعليقات.'**
+  String commentsReconnect(String names);
+
+  /// No description provided for @commentsCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{لا تعليقات} =1{تعليق واحد} =2{تعليقان} few{{count} تعليقات} many{{count} تعليقاً} other{{count} تعليق}}'**
+  String commentsCount(int count);
+
+  /// No description provided for @commentAd.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعلان'**
+  String get commentAd;
+
+  /// No description provided for @commentPostUntitled.
+  ///
+  /// In ar, this message translates to:
+  /// **'منشور بلا نص'**
+  String get commentPostUntitled;
+
+  /// No description provided for @commentShop.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنت'**
+  String get commentShop;
+
+  /// No description provided for @commentSomeone.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستخدم'**
+  String get commentSomeone;
+
+  /// No description provided for @commentReply.
+  ///
+  /// In ar, this message translates to:
+  /// **'رد'**
+  String get commentReply;
+
+  /// No description provided for @commentReplyPrivately.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسالة خاصة'**
+  String get commentReplyPrivately;
+
+  /// No description provided for @commentHide.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء'**
+  String get commentHide;
+
+  /// No description provided for @commentUnhide.
+  ///
+  /// In ar, this message translates to:
+  /// **'إظهار'**
+  String get commentUnhide;
+
+  /// No description provided for @commentDelete.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف'**
+  String get commentDelete;
+
+  /// No description provided for @commentLike.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعجاب'**
+  String get commentLike;
+
+  /// No description provided for @commentUnlike.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الإعجاب'**
+  String get commentUnlike;
+
+  /// No description provided for @commentHidden.
+  ///
+  /// In ar, this message translates to:
+  /// **'مخفي'**
+  String get commentHidden;
+
+  /// No description provided for @commentLiked.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعجبك'**
+  String get commentLiked;
+
+  /// No description provided for @commentPrivateSent.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُرسلت له رسالة خاصة'**
+  String get commentPrivateSent;
+
+  /// No description provided for @commentOpenConversation.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح المحادثة'**
+  String get commentOpenConversation;
+
+  /// No description provided for @commentReplyingTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'رد علني على {name}'**
+  String commentReplyingTo(String name);
+
+  /// No description provided for @commentPrivateTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسالة خاصة إلى {name}'**
+  String commentPrivateTo(String name);
+
+  /// No description provided for @commentReplyHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب ردك'**
+  String get commentReplyHint;
+
+  /// No description provided for @commentPublicNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الرد يراه الجميع تحت المنشور.'**
+  String get commentPublicNote;
+
+  /// No description provided for @commentPrivateNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصله كرسالة خاصة، وتُفتح محادثته في الرسائل. يمكنك المتابعة بعد أن يرد.'**
+  String get commentPrivateNote;
+
+  /// No description provided for @commentCancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء'**
+  String get commentCancel;
+
+  /// No description provided for @commentDeleteTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف هذا التعليق؟'**
+  String get commentDeleteTitle;
+
+  /// No description provided for @commentDeleteBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُحذف عند الجميع، ولا يمكن التراجع عن ذلك.'**
+  String get commentDeleteBody;
+
+  /// No description provided for @commentPickPost.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر منشوراً لترى تعليقاته.'**
+  String get commentPickPost;
+
+  /// No description provided for @commentFailedPrivateUsed.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُرسلت رسالة خاصة لهذا التعليق من قبل، وميتا تسمح برسالة واحدة فقط.'**
+  String get commentFailedPrivateUsed;
+
+  /// No description provided for @commentFailedPrivateExpired.
+  ///
+  /// In ar, this message translates to:
+  /// **'ميتا تسمح بالرسالة الخاصة خلال 7 أيام من التعليق فقط.'**
+  String get commentFailedPrivateExpired;
+
+  /// No description provided for @commentFailedNotSupported.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنستغرام لا يسمح بهذا من خارج تطبيقه.'**
+  String get commentFailedNotSupported;
+
+  /// No description provided for @commentFailedNotFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا التعليق لم يعد موجوداً.'**
+  String get commentFailedNotFound;
+
+  /// No description provided for @commentFailedRejected.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تقبل المنصة هذا، ولم يتغيّر شيء.'**
+  String get commentFailedRejected;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

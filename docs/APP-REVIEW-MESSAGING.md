@@ -1,5 +1,7 @@
 # App Review — Instagram and Messenger
 
+**Approved** (reported by the owner 6 December 2026).
+
 **Submitted 17 November 2026.** What changed from this draft when the form was
 filled in: Meta's form now asks for the use in each permission's card, and for
 `pages_messaging` and `instagram_manage_messages` (on behalf of other

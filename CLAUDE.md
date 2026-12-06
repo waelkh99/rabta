@@ -245,6 +245,21 @@ section 16 the status.
 
 ---
 
+## Comments
+
+Requested by the product owner on 30 November 2026 and settled on 6 December.
+Comments on the seller's Facebook and Instagram posts and ads, on a Comments
+screen of their own (grouped by post, or the newest across all). The seller
+replies in public or in private, hides, deletes, and likes on Facebook. A
+private reply opens an ordinary inbox conversation.
+
+**The assistant does not answer comments** — anything it wrote there would be
+public. Not built, by decision: a waiting/done state, alerts, mentions, live
+comments, outcomes for comments. `docs/DECISIONS.md` (6 December) has the
+reasoning; `docs/CHECKLIST.md` section 17 the status.
+
+---
+
 ## How conversations end
 
 Requested by the product owner on 24 September 2026. The product owner counts

@@ -23,6 +23,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'accounts_page.dart';
 import 'admin_page.dart';
+import 'comments_page.dart';
 import '../services/alerts.dart';
 import '../services/prefs.dart' as prefs;
 import '../data.dart';
@@ -403,6 +404,35 @@ class _InboxPageState extends State<InboxPage> {
     );
   }
 
+  /// Comments. Comes back with a conversation's id when the seller chose to
+  /// open the one a private reply started, and opens it here.
+  Future<void> _openComments() async {
+    final conversationId = await Navigator.of(context).push<String>(
+      MaterialPageRoute<String>(
+        builder: (context) => CommentsPage(
+          inbox: _inbox,
+          onAccounts: () {
+            Navigator.of(context).pop();
+            _openAccounts();
+          },
+        ),
+      ),
+    );
+    if (!mounted) return;
+    await _refresh();
+    if (conversationId == null || !mounted) return;
+    for (final c in _live ?? const <Conversation>[]) {
+      if (c.id == conversationId) {
+        setState(() {
+          _open = c;
+          _messages = null;
+        });
+        _markRead(c);
+        break;
+      }
+    }
+  }
+
   Future<void> _openAccounts() async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => AccountsPage(inbox: _inbox)),
@@ -454,6 +484,7 @@ class _InboxPageState extends State<InboxPage> {
         onShop: _openShop,
         onAccounts: _openAccounts,
         onResults: _openResults,
+        onComments: _openComments,
         onAdmin: signedInUserIsAdmin() ? _openAdmin : null,
       ),
       body: SafeArea(

@@ -23,7 +23,24 @@ test("Pages, Instagram accounts and WhatsApp accounts are told apart by scope", 
     pageIds: ["p1"],
     instagramIds: ["ig1"],
     whatsappIds: ["waba1", "waba2"],
+    scopes: [
+      "instagram_manage_messages",
+      "pages_messaging",
+      "pages_show_list",
+      "public_profile",
+      "whatsapp_business_management",
+      "whatsapp_business_messaging",
+    ],
   });
+});
+
+test("the comment permissions are recorded by name, so a seller without them is told to connect again", () => {
+  const granted = assetsFromScopes([
+    { scope: "pages_read_user_content", target_ids: ["p1"] },
+    { scope: "pages_manage_engagement", target_ids: ["p1"] },
+    { scope: "instagram_manage_comments", target_ids: ["ig1"] },
+  ]);
+  assert.deepEqual(granted.scopes, ["instagram_manage_comments", "pages_manage_engagement", "pages_read_user_content"]);
 });
 
 test("a WhatsApp-only connection grants no Page, which is not a failure", () => {
@@ -35,7 +52,7 @@ test("a WhatsApp-only connection grants no Page, which is not a failure", () => 
 
 test("nothing usable is an empty answer, not a crash", () => {
   for (const scopes of [undefined, null, "x", [null], [{}]]) {
-    assert.deepEqual(assetsFromScopes(scopes), { pageIds: [], instagramIds: [], whatsappIds: [] });
+    assert.deepEqual(assetsFromScopes(scopes), { pageIds: [], instagramIds: [], whatsappIds: [], scopes: [] });
   }
 });
 

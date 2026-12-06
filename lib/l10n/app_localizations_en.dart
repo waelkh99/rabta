@@ -1434,4 +1434,140 @@ class LEn extends L {
   @override
   String get guideTip =>
       'Tip: write each step plainly, the way you would tell a new employee, and spell out everything that matters. The assistant does exactly what you write, no more.';
+
+  @override
+  String get comments => 'Comments';
+
+  @override
+  String get commentsByPost => 'By post';
+
+  @override
+  String get commentsNewest => 'Newest comments';
+
+  @override
+  String get commentsEmptyTitle => 'No comments yet';
+
+  @override
+  String get commentsEmptyBody =>
+      'Comments on your Facebook and Instagram posts and ads arrive here as people write them.';
+
+  @override
+  String get commentsFailed => 'Comments could not be loaded.';
+
+  @override
+  String get commentsRetry => 'Try again';
+
+  @override
+  String commentsReconnect(String names) {
+    return 'To get comments from $names, connect the account again once and allow the comment permissions.';
+  }
+
+  @override
+  String commentsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count comments',
+      one: '1 comment',
+      zero: 'No comments',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get commentAd => 'Ad';
+
+  @override
+  String get commentPostUntitled => 'A post without a caption';
+
+  @override
+  String get commentShop => 'You';
+
+  @override
+  String get commentSomeone => 'Someone';
+
+  @override
+  String get commentReply => 'Reply';
+
+  @override
+  String get commentReplyPrivately => 'Private message';
+
+  @override
+  String get commentHide => 'Hide';
+
+  @override
+  String get commentUnhide => 'Show';
+
+  @override
+  String get commentDelete => 'Delete';
+
+  @override
+  String get commentLike => 'Like';
+
+  @override
+  String get commentUnlike => 'Unlike';
+
+  @override
+  String get commentHidden => 'Hidden';
+
+  @override
+  String get commentLiked => 'Liked';
+
+  @override
+  String get commentPrivateSent => 'Sent a private message';
+
+  @override
+  String get commentOpenConversation => 'Open conversation';
+
+  @override
+  String commentReplyingTo(String name) {
+    return 'Public reply to $name';
+  }
+
+  @override
+  String commentPrivateTo(String name) {
+    return 'Private message to $name';
+  }
+
+  @override
+  String get commentReplyHint => 'Write your reply';
+
+  @override
+  String get commentPublicNote => 'Everyone can see this reply under the post.';
+
+  @override
+  String get commentPrivateNote =>
+      'They get it as a private message, and the conversation opens in your inbox. You can follow up once they answer.';
+
+  @override
+  String get commentCancel => 'Cancel';
+
+  @override
+  String get commentDeleteTitle => 'Delete this comment?';
+
+  @override
+  String get commentDeleteBody =>
+      'It is removed for everyone, and this cannot be undone.';
+
+  @override
+  String get commentPickPost => 'Choose a post to see its comments.';
+
+  @override
+  String get commentFailedPrivateUsed =>
+      'A private message was already sent for this comment, and Meta allows only one.';
+
+  @override
+  String get commentFailedPrivateExpired =>
+      'Meta allows a private message only within 7 days of the comment.';
+
+  @override
+  String get commentFailedNotSupported =>
+      'Instagram does not allow this from outside its own app.';
+
+  @override
+  String get commentFailedNotFound => 'This comment is no longer there.';
+
+  @override
+  String get commentFailedRejected =>
+      'The platform did not accept this, and nothing changed.';
 }

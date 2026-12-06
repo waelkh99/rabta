@@ -3179,3 +3179,46 @@ with the caller's rights, not `security definer`: sellers cannot move accounts
 at all, and if that ever changed, the trigger still could not move another
 shop's conversations. `ai_usage` and `ops_log` stay with the shop that wrote
 them.
+
+### 2026-12-06 — Comments: a screen of their own, the seller answers, the assistant does not
+
+Asked for by the owner on 30 November (a possible client needs it) and settled
+on 6 December, after the Instagram/Messenger App Review was approved.
+
+- **Facebook and Instagram, posts and ads.** Facebook comments arrive on the
+  Page's `feed` webhook (comments on ad posts too; ad posts themselves do not);
+  Instagram's on the `comments` field. One parser, `parseComments`, reads both
+  from the same delivery the messages come in.
+- **A Comments screen, not rows in the inbox.** Comments are public, belong to
+  a post, and one post can carry hundreds; mixed into the DM list they would
+  bury the customers waiting on a reply window. Grouped by post by default,
+  with a switch to the newest comments across every post (the owner preferred
+  grouping and asked for both).
+- **Actions:** public reply, private reply, hide/show, delete (asks first), and
+  like on Facebook. Instagram's API cannot like a comment, so the button is not
+  drawn there and the function refuses it (`not_supported`).
+- **A private reply opens an inbox conversation.** Meta allows one per comment,
+  within 7 days, and answers with the customer's messaging id; the conversation
+  is created then, keyed as every DM is. No 24-hour window opens until the
+  customer writes back — the existing "no window" state. When they do, it is an
+  ordinary conversation, and the assistant may answer it like any other.
+- **The assistant does not answer comments in this version.** Everything it
+  wrote there would be public. Revisit once there is real comment traffic.
+- **Not built:** a waiting/done state, alerts, an open-on-Meta link, mentions,
+  live comments, group comments, turning comments off on a post, outcomes for
+  comments. The owner chose like as the only extra.
+- **Only posts with comments are stored**, read from Graph once when their
+  first comment arrives. This is not a copy of the seller's feed.
+- **Clients only read.** Every change is a call to Meta with the account's
+  token, so it goes through `comment-action`, which reads the comment as the
+  seller (row level security proves it is theirs), as `send-message` does.
+- **Accounts record what they were granted** (`connected_accounts.granted_scopes`,
+  from `debug_token`). One connected before comments existed never granted
+  them; the screen names it and asks the seller to connect again, rather than
+  showing an empty list that reads as "nobody comments".
+- Posts and comments move with a Page to the shop that connects it, as its
+  conversations do (17 November).
+
+New permissions, each needing App Review: `pages_read_user_content`,
+`pages_manage_engagement`, `instagram_manage_comments`. See
+`docs/APP-REVIEW-COMMENTS.md`.

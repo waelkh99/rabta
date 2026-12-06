@@ -26,6 +26,7 @@ class AppMenu extends StatelessWidget {
     required this.onShop,
     required this.onAccounts,
     required this.onResults,
+    required this.onComments,
     this.onAdmin,
   });
 
@@ -35,6 +36,7 @@ class AppMenu extends StatelessWidget {
   final VoidCallback onShop;
   final VoidCallback onAccounts;
   final VoidCallback onResults;
+  final VoidCallback onComments;
 
   /// Only passed for an admin; the item is not drawn otherwise.
   final VoidCallback? onAdmin;
@@ -76,6 +78,14 @@ class AppMenu extends StatelessWidget {
               label: l.inbox,
               selected: true,
               onTap: () => Navigator.pop(context),
+            ),
+            _MenuItem(
+              icon: Icons.mode_comment_outlined,
+              label: l.comments,
+              onTap: () {
+                Navigator.pop(context);
+                onComments();
+              },
             ),
             if (onAdmin != null)
               _MenuItem(

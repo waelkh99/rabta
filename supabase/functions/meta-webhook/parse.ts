@@ -144,6 +144,164 @@ export function parseWebhookPayload(payload: unknown): ParseResult {
   return { messages, skipped };
 }
 
+// ---------------------------------------------------------------------------
+// Comments
+// ---------------------------------------------------------------------------
+//
+// Comments arrive in `entry[].changes[]`, not `entry[].messaging[]`, so the
+// same delivery is read twice: once for messages above, once for comments
+// here. Each ignores what the other reads.
+//
+//   Facebook:  object "page",      field "feed",     value.item "comment"
+//   Instagram: object "instagram", field "comments"
+//
+// Facebook sends a verb (add, edited, remove, hide, unhide). Instagram sends
+// only new comments, so everything from it is an "add".
+
+export type CommentVerb = "add" | "edited" | "remove" | "hide" | "unhide";
+
+export interface NormalisedComment {
+  accountExternalId: string;
+  platform: "messenger" | "instagram";
+  postExternalId: string;
+  /** Meta's comment id. Unique, and what makes redelivery harmless. */
+  externalId: string;
+  /** The comment this answers. Null when it answers the post itself. */
+  parentExternalId: string | null;
+  authorExternalId: string | null;
+  authorName: string | null;
+  /** Written by the Page or Instagram account itself. */
+  fromShop: boolean;
+  text: string | null;
+  attachmentUrl: string | null;
+  sentAt: string;
+  verb: CommentVerb;
+  isAd: boolean;
+  adTitle: string | null;
+}
+
+export interface CommentParseResult {
+  comments: NormalisedComment[];
+  skipped: string[];
+}
+
+const FACEBOOK_VERBS = new Set<CommentVerb>(["add", "edited", "remove", "hide", "unhide"]);
+
+export function parseComments(payload: unknown): CommentParseResult {
+  const comments: NormalisedComment[] = [];
+  const skipped: string[] = [];
+
+  const body = asRecord(payload);
+  if (!body) return { comments, skipped };
+  const platform = body.object === "page" ? "messenger" : body.object === "instagram" ? "instagram" : null;
+  if (!platform) return { comments, skipped };
+
+  for (const rawEntry of Array.isArray(body.entry) ? body.entry : []) {
+    const entry = asRecord(rawEntry);
+    const accountExternalId = asString(entry?.id);
+    if (!entry || !accountExternalId) continue;
+
+    for (const rawChange of Array.isArray(entry.changes) ? entry.changes : []) {
+      const change = asRecord(rawChange);
+      const value = asRecord(change?.value);
+      if (!change || !value) continue;
+
+      if (platform === "messenger") {
+        if (change.field !== "feed") continue;
+        if (value.item !== "comment") {
+          // Posts, reactions, shares: on the feed, but not comments.
+          skipped.push(`feed item ${String(value.item)} ${String(value.verb)}`);
+          continue;
+        }
+        const parsed = facebookComment(accountExternalId, value);
+        if (typeof parsed === "string") skipped.push(parsed);
+        else comments.push(parsed);
+      } else {
+        if (change.field !== "comments") continue;
+        const parsed = instagramComment(accountExternalId, value, entry.time);
+        if (typeof parsed === "string") skipped.push(parsed);
+        else comments.push(parsed);
+      }
+    }
+  }
+
+  return { comments, skipped };
+}
+
+function facebookComment(account: string, value: Record<string, unknown>): NormalisedComment | string {
+  const externalId = asString(value.comment_id);
+  const postExternalId = asString(value.post_id);
+  if (!externalId || !postExternalId) return "feed comment without comment_id or post_id";
+
+  const verb = value.verb as CommentVerb;
+  if (!FACEBOOK_VERBS.has(verb)) return `feed comment ${externalId} with verb ${String(value.verb)}`;
+
+  const sentAt = toIsoSeconds(value.created_time);
+  if (!sentAt) return `feed comment ${externalId} had no usable time`;
+
+  const from = asRecord(value.from);
+  const authorExternalId = asString(from?.id);
+  // parent_id is the post itself for a top-level comment.
+  const parent = asString(value.parent_id);
+  const post = asRecord(value.post);
+
+  return {
+    accountExternalId: account,
+    platform: "messenger",
+    postExternalId,
+    externalId,
+    parentExternalId: parent && parent !== postExternalId ? parent : null,
+    authorExternalId,
+    authorName: asString(from?.name),
+    fromShop: authorExternalId === account,
+    text: asString(value.message),
+    attachmentUrl: asString(value.photo) ?? asString(value.video),
+    sentAt,
+    verb,
+    // An ad is a post that was never published to the Page, or one being
+    // promoted. ponytail: inferred from the payload; confirm on a real ad.
+    isAd: post?.is_published === false || post?.promotion_status === "active",
+    adTitle: null,
+  };
+}
+
+function instagramComment(account: string, value: Record<string, unknown>, time: unknown): NormalisedComment | string {
+  const externalId = asString(value.id);
+  const media = asRecord(value.media);
+  const postExternalId = asString(media?.id);
+  if (!externalId || !postExternalId) return "instagram comment without id or media id";
+
+  // Instagram puts no time on the comment; the entry's time is when it was sent.
+  const sentAt = toIsoSeconds(time) ?? new Date().toISOString();
+  const from = asRecord(value.from);
+  const authorExternalId = asString(from?.id);
+  const adId = asString(media?.ad_id);
+
+  return {
+    accountExternalId: account,
+    platform: "instagram",
+    postExternalId,
+    externalId,
+    parentExternalId: asString(value.parent_id),
+    authorExternalId,
+    authorName: asString(from?.username),
+    fromShop: authorExternalId === account,
+    text: asString(value.text),
+    attachmentUrl: null,
+    sentAt,
+    verb: "add",
+    isAd: adId !== null,
+    adTitle: asString(media?.ad_title),
+  };
+}
+
+/** Feed times are seconds since the epoch; a value already in milliseconds is accepted too. */
+function toIsoSeconds(value: unknown): string | null {
+  const n = typeof value === "number" ? value : typeof value === "string" && value.trim() !== "" ? Number(value) : NaN;
+  if (!Number.isFinite(n) || n <= 0) return null;
+  return toIsoTimestamp(n < 1e12 ? n * 1000 : n);
+}
+
 function platformFor(object: unknown): Platform | null {
   if (object === "page") return "messenger";
   if (object === "instagram") return "instagram";

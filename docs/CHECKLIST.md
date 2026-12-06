@@ -84,12 +84,15 @@ here hold up everything else.
       Instagram (events #20–#23). From accounts with no role on the app,
       nothing arrives until App Review.
 - [x] Business verification — passed 26 October 2026
-- [ ] App review for the messaging permissions — WhatsApp approved
-      (16 November); Instagram/Messenger **submitted 17 November**, seven
-      permissions, waiting on Meta (`docs/APP-REVIEW-MESSAGING.md`)
+- [x] App review for the messaging permissions — WhatsApp approved
+      (16 November); Instagram/Messenger submitted 17 November, seven
+      permissions, **approved** (reported by the owner 6 December;
+      `docs/APP-REVIEW-MESSAGING.md`)
 
-Until the last two are done, only accounts belonging to the app's own
-developers can connect. No real seller can use the product.
+~~Until the last two are done, only accounts belonging to the app's own
+developers can connect. No real seller can use the product.~~ Both done: any
+seller can connect. A DM from an account with no role on the app passed end to
+end on Instagram and Messenger (reported by the owner, 6 December).
 
 ## 4. Connecting an account
 
@@ -1052,3 +1055,52 @@ Plan and log in `NEXT.md`.
       after). Ordering ("ask the size before saying it's available"): the guide
       now outranks answering directly, with thinking on for guided shops —
       kept 7/7; narrated the rule to the customer once in 7
+
+## 17. Comments — started 6 December 2026
+
+- [x] `posts` and `comments` tables, read-only to sellers, counted by trigger,
+      moving with a Page; `connected_accounts.granted_scopes` — DB tests shown
+      failing with the move, the count and the policy broken
+- [x] `parseComments` for Facebook `feed` and Instagram `comments`; storing,
+      with hide/unhide/edit/remove, duplicates and the post read once — unit
+      tests shown failing
+- [x] `comment-action` function: reply, private reply, hide, unhide, delete,
+      like, unlike; one private reply within 7 days; no like on Instagram —
+      unit tests shown failing
+- [x] `meta-oauth` subscribes Pages to `feed` and records granted scopes —
+      unit tests
+- [x] Comments screen (by post / newest), menu item, reconnect notice, private
+      reply opening the inbox conversation — Dart tests shown failing for the
+      threading, the private-reply rule and the reconnect check
+- [x] Migration applied to staging (6 December, `db push --remote --yes`,
+      with the owner's go-ahead)
+- [x] `meta-webhook`, `meta-oauth`, `comment-action` deployed to staging —
+      by the owner, 6 December
+- [x] **Seen** in Playwright on staging with made-up comments (removed after):
+      by post and newest, a post's thread, hidden/liked/sent-privately marks,
+      public and private composers, the refusal sentence, delete confirmation,
+      the reconnect notice, "Open conversation" opening the inbox thread from
+      a fresh load — English and Arabic, at 1366 and 390. Fixed on the way: the
+      newest list marked every comment of the open post; an Arabic caption cut
+      inside "on: …" stranded its Latin letters; two back arrows on a phone.
+      The actions themselves reaching Meta are **unseen** until the functions
+      are deployed and a real comment arrives
+- [x] Owner: "Manage everything on your Page" use case added with
+      `pages_manage_engagement` and `pages_read_user_content`; both ticked in
+      login configuration 1063344539629710 with `instagram_manage_comments`;
+      `feed` and `comments` webhook fields ticked — 6 December
+- [ ] End to end **on production** (the webhooks point there) with the owner's
+      own Page and Instagram: a comment on a post and on an ad arrives; reply,
+      private reply, hide, delete, like — each checked on Facebook/Instagram
+- [x] Production migration, 6 December, through the Management API in one
+      transaction with its version recorded: tables, row level security, both
+      triggers, realtime and `granted_scopes` checked after
+- [x] Production functions deployed by the owner (`comment-action` v1,
+      `meta-oauth` v11, `meta-webhook` v9) and the web app by Claude
+      (`tool/deploy.ps1`; a first build lacked the icon font because a local
+      server held `build/web` open — rebuilt clean). Owner's Page reconnected:
+      `feed` subscribed, all three comment permissions recorded — checked in
+      ops_log and `connected_accounts`, 6 December
+- [x] Sample comments in the production demo shop (`docs/STATUS.md`), **seen**
+      on inboxara.app
+- [ ] App Review for the three comment permissions (`docs/APP-REVIEW-COMMENTS.md`)

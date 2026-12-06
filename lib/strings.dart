@@ -65,6 +65,18 @@ String sendRefusal(L l, String reason) => switch (reason) {
       _ => l.sendFailedRejected,
     };
 
+/// Why a comment action was not done. The codes come from comment-action.
+String commentRefusal(L l, String reason) => switch (reason) {
+      'too_long' => l.sendFailedTooLong,
+      'disconnected' => l.sendFailedDisconnected,
+      'unreachable' => l.sendFailedUnreachable,
+      'not_found' => l.commentFailedNotFound,
+      'private_reply_used' => l.commentFailedPrivateUsed,
+      'private_reply_expired' => l.commentFailedPrivateExpired,
+      'not_supported' => l.commentFailedNotSupported,
+      _ => l.commentFailedRejected,
+    };
+
 /// The short version, for a row in the inbox: what the assistant did, and
 /// nothing about why.
 ///

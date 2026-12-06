@@ -205,6 +205,16 @@ with drawn photos (`tool/demo_photos.py`), three offers, four delivery areas,
 and ten conversations across Instagram and Messenger — waiting, handed over,
 answered by the assistant, and ended in each outcome.
 
+**Comments (added 6 December 2026, by hand, not by `demo-shop`):** four posts
+on the two Layali Boutique accounts — three Instagram posts and a Facebook ad,
+using the catalog's photos — with 13 comments in Jordanian dialect, Arabizi and
+English: shop replies, a hidden spam comment, a liked comment, and one private
+reply linked to a demo conversation. An action on them is refused as
+"disconnected" before Meta is called, because those accounts hold no token.
+Every id starts `demo-`; remove them with
+`delete from posts where external_id like 'demo-post-%'` (comments cascade).
+The SQL is not in the repo; `demo-shop` does not recreate them.
+
 It cannot reach anyone or cost anything: its two accounts have no Meta token,
 so replies are refused and the account check skips them, and every
 conversation is marked already read, so the assistant never reads one. It is
