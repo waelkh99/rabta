@@ -1565,6 +1565,10 @@ class LEn extends L {
       'Instagram does not allow this from outside its own app.';
 
   @override
+  String get commentFailedDisconnected =>
+      'This account is no longer connected. Reconnect it from Accounts.';
+
+  @override
   String get commentFailedNotFound => 'This comment is no longer there.';
 
   @override

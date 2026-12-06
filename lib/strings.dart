@@ -68,7 +68,9 @@ String sendRefusal(L l, String reason) => switch (reason) {
 /// Why a comment action was not done. The codes come from comment-action.
 String commentRefusal(L l, String reason) => switch (reason) {
       'too_long' => l.sendFailedTooLong,
-      'disconnected' => l.sendFailedDisconnected,
+      // Not the reply's sentence: it says "to reply", and this is as often a
+      // hide or a delete.
+      'disconnected' => l.commentFailedDisconnected,
       'unreachable' => l.sendFailedUnreachable,
       'not_found' => l.commentFailedNotFound,
       'private_reply_used' => l.commentFailedPrivateUsed,

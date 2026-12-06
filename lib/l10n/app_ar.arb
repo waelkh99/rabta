@@ -600,6 +600,7 @@
   "commentFailedPrivateUsed": "أُرسلت رسالة خاصة لهذا التعليق من قبل، وميتا تسمح برسالة واحدة فقط.",
   "commentFailedPrivateExpired": "ميتا تسمح بالرسالة الخاصة خلال 7 أيام من التعليق فقط.",
   "commentFailedNotSupported": "إنستغرام لا يسمح بهذا من خارج تطبيقه.",
+  "commentFailedDisconnected": "هذا الحساب لم يعد مربوطاً. أعد ربطه من صفحة الحسابات.",
   "commentFailedNotFound": "هذا التعليق لم يعد موجوداً.",
   "commentFailedRejected": "لم تقبل المنصة هذا، ولم يتغيّر شيء."
 }

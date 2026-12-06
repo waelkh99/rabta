@@ -489,6 +489,7 @@
   "commentFailedPrivateUsed": "A private message was already sent for this comment, and Meta allows only one.",
   "commentFailedPrivateExpired": "Meta allows a private message only within 7 days of the comment.",
   "commentFailedNotSupported": "Instagram does not allow this from outside its own app.",
+  "commentFailedDisconnected": "This account is no longer connected. Reconnect it from Accounts.",
   "commentFailedNotFound": "This comment is no longer there.",
   "commentFailedRejected": "The platform did not accept this, and nothing changed."
 }

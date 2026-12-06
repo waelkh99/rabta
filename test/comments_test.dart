@@ -115,6 +115,12 @@ void main() {
       }
     });
 
+    test('a lost connection is not described as a failed reply', () {
+      // The reply's sentence ends "to reply"; seen on a Hide, 6 December.
+      expect(commentRefusal(en, 'disconnected'), isNot(contains('reply')));
+      expect(commentRefusal(en, 'disconnected'), en.commentFailedDisconnected);
+    });
+
     test('an unfamiliar code is stated plainly', () {
       expect(commentRefusal(en, 'new_from_meta'), en.commentFailedRejected);
     });

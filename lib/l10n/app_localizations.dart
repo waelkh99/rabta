@@ -2821,6 +2821,12 @@ abstract class L {
   /// **'إنستغرام لا يسمح بهذا من خارج تطبيقه.'**
   String get commentFailedNotSupported;
 
+  /// No description provided for @commentFailedDisconnected.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الحساب لم يعد مربوطاً. أعد ربطه من صفحة الحسابات.'**
+  String get commentFailedDisconnected;
+
   /// No description provided for @commentFailedNotFound.
   ///
   /// In ar, this message translates to:

@@ -1563,6 +1563,10 @@ class LAr extends L {
       'إنستغرام لا يسمح بهذا من خارج تطبيقه.';
 
   @override
+  String get commentFailedDisconnected =>
+      'هذا الحساب لم يعد مربوطاً. أعد ربطه من صفحة الحسابات.';
+
+  @override
   String get commentFailedNotFound => 'هذا التعليق لم يعد موجوداً.';
 
   @override
