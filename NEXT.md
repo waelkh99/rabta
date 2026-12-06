@@ -706,4 +706,7 @@ source linked.
   and widths; owner added the Page use case and webhook fields and
   reconnected (checked). Sample comments seeded in the demo shop. Next: real
   comments on a post and an ad, every action checked on Meta, then the
-  comments App Review (`docs/APP-REVIEW-COMMENTS.md`).
+  comments App Review (`docs/APP-REVIEW-COMMENTS.md`). Last: Hide on a demo
+  sample said "Reconnect it to reply" — comment actions now have their own
+  sentence (41119b6, deployed). No real comment had reached production by the
+  end of the session; check `comments` first next time.
