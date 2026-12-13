@@ -759,6 +759,7 @@ source linked.
   (`docs/APP-REVIEW-COMMENTS.md`). Staging still holds the sample post
   `demo-post-lastcomment` (account `demo-staging-page`) — remove it.
 - 2026-12-14 — **Comments App Review submitted** by the owner (all three
-  permissions). The demo shop's password had changed and the owner put the
-  new one in the reviewer instructions: `DEMO_PASSWORD` in
-  `supabase/.env.prod` may now be stale — ask the owner before relying on it.
+  permissions). Meta's form kept the reviewer instructions from the November
+  review, with an old demo password; the owner replaced it with
+  `DEMO_PASSWORD` from `supabase/.env.prod`, which is current. Check that
+  field on every future submission.
