@@ -1040,8 +1040,10 @@ Plan and log in `NEXT.md`.
       transaction with its version recorded; checked after: latest
       `20261213000001`, both columns, the trigger, sellers cannot call
       `mark_reply_failed`
-- [ ] `meta-webhook` and `send-message` deployed to production (owner), then
-      the web app — the app reads the new columns and fails without them
+- [x] `meta-webhook` v10 and `send-message` v11 deployed to production by the
+      owner, then the web app by Claude (deployment 88e6e2ea; inboxara.app
+      serves it), 13 December
+- [ ] The first real `failed` status from Meta, on production
 
 ## 16. Plans and the assistant guide — started 26 October 2026
 

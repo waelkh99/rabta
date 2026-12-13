@@ -115,10 +115,10 @@ for Playwright is headed, and the owner signs in to it.
   are Instagram Login's, which this app does not use. Webhook moved and unused
   permissions removed (16 Nov); `ads_management` stays, required by the use
   case — never submit it.
-- **WhatsApp error 131042 — built and seen on staging 13 Dec, not deployed**
+- **WhatsApp error 131042 — live on production 13 Dec**
   (CHECKLIST §15). Both cases: refused on the send, and a `failed` status after
-  it looked sent. **Production migration applied 13 Dec** (checked). Next:
-  `meta-webhook` and `send-message` deployed by the owner, then the web app. Original note:
+  it looked sent. Migration, functions and web app on production 13 Dec. Watch
+  `ops_log` for `reply_not_delivered` and `failed_status_unmatched`. Original note:
   **WhatsApp error 131042 (no payment method) is not handled** (found 30 Nov).
   Since 1 Oct 2026 Meta charges replies inside the 24-hour window beyond 1,000
   a month per number, billed to the seller's own WhatsApp account (Tech
