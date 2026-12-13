@@ -205,7 +205,7 @@ with drawn photos (`tool/demo_photos.py`), three offers, four delivery areas,
 and ten conversations across Instagram and Messenger — waiting, handed over,
 answered by the assistant, and ended in each outcome.
 
-**Comments (added 6 December 2026, by hand, not by `demo-shop`):** four posts
+**Comments — removed 13 December 2026** before the comments App Review (a reviewer acting on one was told to reconnect); the demo shop now shows only real comments on Rabta App and djangus_w. What they were — **added 6 December 2026, by hand, not by `demo-shop`:** four posts
 on the two Layali Boutique accounts — three Instagram posts and a Facebook ad,
 using the catalog's photos — with 13 comments in Jordanian dialect, Arabizi and
 English: shop replies, a hidden spam comment, a liked comment, and one private

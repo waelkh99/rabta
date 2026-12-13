@@ -21,7 +21,7 @@ uses was approved on 17 November (`docs/APP-REVIEW-MESSAGING.md`).
 - inboxara.app signed in as the **demo shop** (it holds Rabta App and
   djangus_w), Inboxara in **English** — reviewers read English. Browser at a
   normal desktop size, other tabs and notifications closed.
-- **Remove the made-up Layali Boutique comments** from the demo shop first
+- ~~**Remove the made-up Layali Boutique comments**~~ **done 13 December** — from the demo shop first
   (`delete from posts where external_id like 'demo-post-%'` on production;
   comments go with them). Their accounts have no Meta connection, so a
   reviewer pressing an action on one is told to reconnect — which reads as a
