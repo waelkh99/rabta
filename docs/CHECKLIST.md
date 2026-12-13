@@ -1118,7 +1118,9 @@ Plan and log in `NEXT.md`.
 - [x] Comments screen redrawn the way Meta draws comments (DECISIONS 13
       December); **seen** on staging with the demo comments copied over,
       Arabic and English, 1366 and 390; samples removed after
-- [ ] `20261213000002` on production, and the web app deployed
+- [x] `20261213000002` on production 13 December (Management API, checked:
+      both triggers, the one reply left behind cleaned up), web app deployed
+      (95a0b6bf; inboxara.app serves it)
 - [x] Production migration, 6 December, through the Management API in one
       transaction with its version recorded: tables, row level security, both
       triggers, realtime and `granted_scopes` checked after
