@@ -62,7 +62,14 @@ describe("the Graph call for each action", () => {
     const f = actionRequest("private_reply", fb, "السعر 20", "tok");
     assert.equal(f.url, "https://graph.facebook.com/v26.0/111/messages");
     assert.deepEqual(bodyOf(f.init), { recipient: { comment_id: "55_700" }, message: { text: "السعر 20" }, access_token: "tok" });
-    assert.equal(actionRequest("private_reply", ig, "hi", "tok").url, "https://graph.facebook.com/v26.0/1784/messages");
+    // Instagram's goes from the linked Page, as Meta's Instagram messaging
+    // guide sends it with a Page token. Sent from the Instagram account's own
+    // id, Meta refused it (#200, "granular scopes for IG private reply") on
+    // 13 December; that id is for Instagram Login. /me is the Page here,
+    // because the stored token is the Page's.
+    const i = actionRequest("private_reply", ig, "hi", "tok");
+    assert.equal(i.url, "https://graph.facebook.com/v26.0/me/messages");
+    assert.deepEqual(bodyOf(i.init), { recipient: { comment_id: ig.externalId }, message: { text: "hi" }, access_token: "tok" });
   });
 
   test("hiding uses each platform's own field", () => {

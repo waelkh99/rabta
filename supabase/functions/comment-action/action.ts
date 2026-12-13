@@ -84,9 +84,12 @@ export function actionRequest(
       return { url: `${GRAPH}/${id}/${instagram ? "replies" : "comments"}`, init: form({ message: text }) };
     case "private_reply":
       // A message to whoever wrote the comment, addressed by the comment.
-      // Sent from the account, as a DM is, so it lands in their inbox.
+      // Facebook's goes from the Page. Instagram's goes from the Page linked
+      // to the account — `/me` with the Page token we hold — as Meta's
+      // Instagram messaging guide sends it: from the Instagram account's own
+      // id, Meta refused it for want of Instagram Login's scopes (13 Dec).
       return {
-        url: `${GRAPH}/${encodeURIComponent(comment.accountExternalId)}/messages`,
+        url: `${GRAPH}/${instagram ? "me" : encodeURIComponent(comment.accountExternalId)}/messages`,
         init: form({ recipient: { comment_id: comment.externalId }, message: { text } }),
       };
     case "hide":

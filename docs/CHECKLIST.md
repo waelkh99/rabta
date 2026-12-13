@@ -1112,7 +1112,15 @@ Plan and log in `NEXT.md`.
       post and a comment arrived (`feed`, stored in 6 s, `is_ad` false from
       `promotion_status: inactive`); reply, like, private reply, hide/show and
       delete reached Facebook (each confirmed by Meta's own webhook)
-- [ ] The same on **an ad**, and on **Instagram**
+- [x] Instagram on production, 13 December (owner, a tester-linked account):
+      the comment arrived before Advanced Access; reply, hide/show and delete
+      worked (the reply went with the comment). **Private reply refused**
+      (#200, "granular scopes for IG private reply"): sent from the Instagram
+      id, which is Instagram Login's address. Now sent to `/me/messages` with
+      the Page token, as Meta's Instagram messaging guide does
+- [ ] `comment-action` deployed to production (owner), then an Instagram
+      private reply tried again on a new comment
+- [ ] A comment on **an ad**
 - [x] A deleted comment takes its replies (`20261213000002`), 4 tests shown
       failing without each trigger; staging 13 December
 - [x] Comments screen redrawn the way Meta draws comments (DECISIONS 13
