@@ -10,9 +10,11 @@ uses was approved on 17 November (`docs/APP-REVIEW-MESSAGING.md`).
 
 | Permission | Recording |
 | --- | --- |
-| `pages_read_user_content` | Recording 1, steps 1–3 |
-| `pages_manage_engagement` | Recording 1, steps 4–9 |
-| `instagram_manage_comments` | Recording 2 (all) |
+| `pages_read_user_content` | `comment arriving (trimmed).mp4` (23 s) |
+| `pages_manage_engagement` | `FB comment permission recording.mp4` |
+| `instagram_manage_comments` | `IG recording .mp4` (2:25) |
+
+**Recorded 13–14 December** and reviewed (files on the owner's Desktop).
 
 ---
 

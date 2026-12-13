@@ -749,3 +749,12 @@ source linked.
   Instagram post now asks Instagram after each of its comments by id
   (`comment-action`, `action: "sync"`). Needs `comment-action` deployed to
   production; then see it with a real comment deleted on Instagram.
+- 2026-12-14 — **Live on production:** the Instagram sync (`comment-action`,
+  deployed by the owner) and the "No comments" header fix (web app). The
+  header fix was seen in the owner's Instagram recording, deleting the last
+  comment; the Playwright check in both languages and widths is still owed.
+  The Instagram sync is unseen: delete a comment in the Instagram app, then
+  open its post in Inboxara. **All three comment recordings are done and
+  reviewed; the owner is submitting the App Review**
+  (`docs/APP-REVIEW-COMMENTS.md`). Staging still holds the sample post
+  `demo-post-lastcomment` (account `demo-staging-page`) — remove it.
