@@ -8,6 +8,7 @@
 // Free of Deno-specific APIs so the same code runs under test.
 
 import { canonicalMid } from "../_shared/mid.ts";
+import { refusalFor } from "../send-message/send.ts";
 
 export type Platform = "instagram" | "messenger" | "whatsapp";
 export type Direction = "inbound" | "outbound";
@@ -33,6 +34,56 @@ export interface ParseResult {
   messages: NormalisedMessage[];
   /** Events understood but deliberately not stored, with the reason. */
   skipped: string[];
+}
+
+/**
+ * A WhatsApp reply that Meta accepted and then could not deliver.
+ *
+ * WhatsApp answers a send with an id first and decides afterwards. A reply
+ * refused at that later point reaches us only as a `failed` status, and until
+ * this was read the seller saw it as sent while the customer never got it.
+ */
+export interface DeliveryFailure {
+  /** The id Meta gave the reply when it accepted it: our `messages.mid`. */
+  mid: string;
+  /** What the seller is told, as a code the client puts into words. */
+  reason: "payment_needed" | "window_closed" | "rejected";
+  /** Meta's error code, e.g. 131042 for a payment problem. */
+  code?: number;
+  /** Meta's own words, for the log. Never shown to the seller. */
+  title?: string;
+}
+
+/**
+ * The failed statuses in a WhatsApp delivery. Every other status — sent,
+ * delivered, read — is ignored: Inboxara does not show ticks.
+ */
+export function parseWhatsAppFailures(payload: unknown): DeliveryFailure[] {
+  const body = asRecord(payload);
+  if (!body || platformFor(body.object) !== "whatsapp") return [];
+
+  const failures: DeliveryFailure[] = [];
+  for (const entry of Array.isArray(body.entry) ? body.entry : []) {
+    const changes = asRecord(entry)?.changes;
+    for (const change of Array.isArray(changes) ? changes : []) {
+      const statuses = asRecord(asRecord(change)?.value)?.statuses;
+      for (const raw of Array.isArray(statuses) ? statuses : []) {
+        const status = asRecord(raw);
+        const mid = asString(status?.id);
+        if (!status || !mid || status.status !== "failed") continue;
+
+        const error = asRecord(Array.isArray(status.errors) ? status.errors[0] : undefined);
+        const code = typeof error?.code === "number" ? error.code : undefined;
+        const title = asString(error?.title) ?? asString(error?.message);
+        // The same codes a refused send carries, read the same way. Anything
+        // without its own sentence is a plain "not delivered".
+        const refusal = refusalFor(code);
+        const reason = refusal === "payment_needed" || refusal === "window_closed" ? refusal : "rejected";
+        failures.push({ mid, reason, ...(code !== undefined ? { code } : {}), ...(title ? { title } : {}) });
+      }
+    }
+  }
+  return failures;
 }
 
 export function parseWebhookPayload(payload: unknown): ParseResult {

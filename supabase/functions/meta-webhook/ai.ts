@@ -584,6 +584,7 @@ export type EscalationCode =
   | "ungrounded" // it wrote something the shop never said, and we held it back
   | "unusable" // the model came back with nothing we could send
   | "not_sent" // Meta refused the send; the customer received nothing
+  | "payment_needed" // WhatsApp refused it: no payment method on the seller's account
   | "no_photo" // they asked to see something that has no photo yet
   | "assistant"; // the model handed over, and wrote why
 

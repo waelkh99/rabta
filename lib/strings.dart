@@ -60,9 +60,18 @@ String sendRefusal(L l, String reason) => switch (reason) {
       'window_closed' => l.sendFailedWindowClosed,
       'no_window' => l.sendFailedNoWindow,
       'disconnected' => l.sendFailedDisconnected,
+      'payment_needed' => l.sendFailedPaymentNeeded,
       'unreachable' => l.sendFailedUnreachable,
       'not_found' => l.sendFailedNotFound,
       _ => l.sendFailedRejected,
+    };
+
+/// Under a reply that Meta accepted and then did not deliver. An unfamiliar
+/// code still says it did not arrive: that is the part the seller must know.
+String notDelivered(L l, String reason) => switch (reason) {
+      'payment_needed' => l.notDeliveredPayment,
+      'window_closed' => l.notDeliveredWindow,
+      _ => l.notDeliveredOther,
     };
 
 /// Why a comment action was not done. The codes come from comment-action.
@@ -139,6 +148,7 @@ String? assistantReason(L l, Conversation c) {
         ? '${l.escalatedNoPhoto}: ${c.aiEscalationReason!.trim()}'
         : l.escalatedNoPhoto,
     'not_sent' => l.escalatedNotSent,
+    'payment_needed' => l.escalatedPaymentNeeded,
 
     // Null, not a general sentence. Wherever this is shown there is already a
     // heading saying the conversation was handed over, and repeating it

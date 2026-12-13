@@ -27,6 +27,7 @@ export type Refusal =
   | "no_window" // the customer has never written, so no window ever opened
   | "not_found" // no such conversation, or not this seller's
   | "disconnected" // the access token is no longer good
+  | "payment_needed" // WhatsApp: the seller's account has no usable payment method
   | "rejected" // Meta refused for some other reason
   | "unreachable"; // we could not reach Meta at all
 
@@ -181,7 +182,7 @@ export function tokenExpired(body: unknown): boolean {
   return error?.code === 190;
 }
 
-function refusalFor(code?: number, subcode?: number): Refusal {
+export function refusalFor(code?: number, subcode?: number): Refusal {
   // 190 is an expired or invalidated access token. This is the failure that
   // otherwise looks like nothing at all — messages simply stop — so it is
   // worth separating from every other rejection.
@@ -192,6 +193,12 @@ function refusalFor(code?: number, subcode?: number): Refusal {
   // between the check and the call.
   // 131047 is WhatsApp's version.
   if (subcode === 2018278 || code === 10 || code === 131047) return "window_closed";
+
+  // WhatsApp charges the seller's own account for replies past the free
+  // allowance, and refuses them when it has no payment method. Only the seller
+  // can fix it, in WhatsApp Manager, so it gets its own sentence. The same
+  // code can also arrive later, as a failed status — see parseWhatsAppFailures.
+  if (code === 131042) return "payment_needed";
 
   return "rejected";
 }

@@ -236,6 +236,11 @@ test("a sent WhatsApp reply gives back its wamid", () => {
   );
 });
 
+test("WhatsApp's payment error is reported as a payment problem, not a plain refusal", () => {
+  const result = readSendResult({ error: { code: 131042, message: "Business eligibility payment issue" } });
+  assert.ok("refusal" in result && result.refusal === "payment_needed");
+});
+
 test("WhatsApp's 24-hour error is reported as a closed window", () => {
   const result = readSendResult({ error: { code: 131047, message: "Re-engagement message" } });
   assert.ok("refusal" in result && result.refusal === "window_closed");

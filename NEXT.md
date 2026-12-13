@@ -49,6 +49,9 @@ order:**
    production**, so after production has the new code, **reconnect once
    more**. Until then production's old webhook ignores comments harmlessly.
 4. End to end with the owner's own Page and Instagram, on a post and on an ad.
+   **Waiting on the owner (13 Dec):** their Facebook account is disconnected
+   from their Meta account, and posting needs extra security checks that only
+   clear after using the device for a while.
    Unverified until then: how a Facebook ad comment is marked (`is_published` /
    `promotion_status`), whether Instagram sends comment webhooks before
    Advanced Access, and which id a private reply's echo carries (if not the
@@ -112,7 +115,11 @@ for Playwright is headed, and the owner signs in to it.
   are Instagram Login's, which this app does not use. Webhook moved and unused
   permissions removed (16 Nov); `ads_management` stays, required by the use
   case — never submit it.
-- **WhatsApp error 131042 (no payment method) is not handled** (found 30 Nov).
+- **WhatsApp error 131042 — built and seen on staging 13 Dec, not deployed**
+  (CHECKLIST §15). Both cases: refused on the send, and a `failed` status after
+  it looked sent. Next: production in the order the checklist gives —
+  migration, then `meta-webhook` and `send-message` (owner), then the web app. Original note:
+  **WhatsApp error 131042 (no payment method) is not handled** (found 30 Nov).
   Since 1 Oct 2026 Meta charges replies inside the 24-hour window beyond 1,000
   a month per number, billed to the seller's own WhatsApp account (Tech
   Provider: no credit line). A seller with no card gets failed sends past
@@ -710,3 +717,10 @@ source linked.
   sample said "Reconnect it to reply" — comment actions now have their own
   sentence (41119b6, deployed). No real comment had reached production by the
   end of the session; check `comments` first next time.
+- 2026-12-13 — Comments testing waits on the owner's Facebook account (see
+  item 4). **WhatsApp 131042 built** at the owner's choice of both cases
+  (DECISIONS 13 Dec): the send's refusal gets its own sentence, and `failed`
+  statuses mark the bubble and put the conversation back at the top of the
+  waiting group. 588 backend and 298 Flutter tests, new ones shown failing.
+  Migration pushed to staging (owner's go-ahead) and seen in Playwright, both
+  languages and widths; production not yet.

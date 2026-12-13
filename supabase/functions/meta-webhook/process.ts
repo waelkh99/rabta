@@ -597,7 +597,10 @@ export async function autoReply(
     // Nothing reached the customer, so the hand-over line would not reach them
     // either — the same send is what failed.
     if (delivery.retry) return "failed";
-    await store.finishAiRun(outcome.conversationId, "escalated", delivery.reason, "not_sent");
+    // A payment problem has its own code: the seller can fix it, and needs to
+    // know where.
+    const code = delivery.reason === "send payment_needed" ? "payment_needed" : "not_sent";
+    await store.finishAiRun(outcome.conversationId, "escalated", delivery.reason, code);
     return "escalated";
   }
 

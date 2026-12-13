@@ -1422,10 +1422,33 @@ class _AssistantMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.rabta;
+
+    // A reply that never arrived outranks anything the assistant did: the
+    // customer has no answer, whoever wrote it. Red, and said in words.
+    if (conversation.replyFailed != null) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 4),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.error_outline, size: 12, color: colors.urgent),
+            const SizedBox(width: 5),
+            Flexible(
+              child: Text(
+                context.l.replyNotDelivered,
+                style: Style.meta.copyWith(color: colors.urgent),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
     final note = assistantMark(context.l, conversation);
     if (note == null) return const SizedBox.shrink();
-
-    final colors = context.rabta;
 
     return Padding(
       padding: const EdgeInsets.only(top: 4),
@@ -2395,6 +2418,31 @@ class _Bubble extends StatelessWidget {
               ),
             ),
           ),
+          // Under the bubble rather than inside it: the bubble is the seller's
+          // colour, and red on violet is unreadable in either theme.
+          if (message.failedReason case final reason?) ...[
+            const SizedBox(height: 6),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 470),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: 1),
+                    child: Icon(Icons.error_outline, size: 14, color: colors.urgent),
+                  ),
+                  const SizedBox(width: 5),
+                  Flexible(
+                    child: Text(
+                      notDelivered(context.l, reason),
+                      style: Style.meta.copyWith(color: colors.urgent),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
           if (showTime) ...[
             const SizedBox(height: 6),
             Text(

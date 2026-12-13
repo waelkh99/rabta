@@ -590,7 +590,10 @@ test("a message for an unconnected account is never looked up", async () => {
 // ---------------------------------------------------------------------------
 
 /** The model and Meta, both faked. Records what each was sent. */
-function assistant(decision: unknown, { sendFails = false, metaError = false } = {}) {
+function assistant(
+  decision: unknown,
+  { sendFails = false, metaError = false as boolean | { code: number; message: string } } = {},
+) {
   const calls: string[] = [];
   /** The request bodies, so a test can assert what reached the model. */
   const sent: string[] = [];
@@ -617,7 +620,9 @@ function assistant(decision: unknown, { sendFails = false, metaError = false } =
     return Promise.resolve({
       json: () =>
         Promise.resolve(
-          metaError
+          typeof metaError === "object"
+            ? { error: metaError }
+            : metaError
             ? { error: { message: "outside window", code: 10 } }
             : { message_id: "mid_from_meta" },
         ),
@@ -1060,6 +1065,22 @@ test("Meta refusing the send leaves the conversation with the seller", async () 
   assert.equal(store.aiReplies.length, 0, "nothing is stored that was not sent");
   assert.match(store.finished[0].reason ?? "", /send window_closed/);
   assert.equal(store.finished[0].code, "not_sent");
+});
+
+test("WhatsApp refusing for want of a payment method hands over with its own code", async () => {
+  const store = new FakeStore();
+  store.tokens.set(`acct_messenger_${PAGE_ID}`, "page-token");
+  const { message, outcome } = await storedInbound(store);
+
+  const { fetcher } = assistant(
+    { handOver: false, text: "25.500" },
+    { metaError: { code: 131042, message: "Business eligibility payment issue" } },
+  );
+  const result = await autoReply(store, "key", message, outcome, immediately(fetcher));
+
+  assert.equal(result, "escalated");
+  assert.equal(store.aiReplies.length, 0, "nothing is stored that was not sent");
+  assert.equal(store.finished[0].code, "payment_needed");
 });
 
 test("an account with no token escalates rather than throwing", async () => {

@@ -572,6 +572,10 @@ class LEn extends L {
   String get escalatedNotSent => 'Its reply could not be sent';
 
   @override
+  String get escalatedPaymentNeeded =>
+      'Its reply was not sent: add a payment method in WhatsApp Manager';
+
+  @override
   String get alertWrote => 'wrote to you';
 
   @override
@@ -835,6 +839,24 @@ class LEn extends L {
   @override
   String get sendFailedRejected =>
       'The platform did not accept this reply, so it was not sent.';
+
+  @override
+  String get sendFailedPaymentNeeded =>
+      'WhatsApp did not send this reply because your WhatsApp account has no payment method. Add one in WhatsApp Manager, then send again.';
+
+  @override
+  String get replyNotDelivered => 'Reply not delivered';
+
+  @override
+  String get notDeliveredPayment =>
+      'Not delivered — add a payment method in WhatsApp Manager';
+
+  @override
+  String get notDeliveredWindow =>
+      'Not delivered — the reply window had closed';
+
+  @override
+  String get notDeliveredOther => 'Not delivered — WhatsApp did not deliver it';
 
   @override
   String get sendFailedUnreachable =>

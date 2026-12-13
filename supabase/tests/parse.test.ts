@@ -1,7 +1,7 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
 
-import { parseWebhookPayload } from "../functions/meta-webhook/parse.ts";
+import { parseWebhookPayload, parseWhatsAppFailures } from "../functions/meta-webhook/parse.ts";
 
 const PAGE_ID = "1122334455";
 const CUSTOMER_ID = "9988776655";
@@ -284,6 +284,43 @@ test("skips WhatsApp delivery statuses and reactions without storing them", () =
 
   assert.equal(messages.length, 0);
   assert.ok(skipped.length >= 1);
+});
+
+test("reads failed WhatsApp statuses, with the reason the seller is told", () => {
+  const failures = parseWhatsAppFailures(whatsappPayload({
+    statuses: [
+      { id: "wamid.OK", status: "delivered", timestamp: String(SENT_S), recipient_id: WA_ID },
+      {
+        id: "wamid.PAY", status: "failed", timestamp: String(SENT_S), recipient_id: WA_ID,
+        errors: [{ code: 131042, title: "Business eligibility payment issue" }],
+      },
+      {
+        id: "wamid.WIN", status: "failed", timestamp: String(SENT_S), recipient_id: WA_ID,
+        errors: [{ code: 131047, title: "Re-engagement message" }],
+      },
+      {
+        id: "wamid.ODD", status: "failed", timestamp: String(SENT_S), recipient_id: WA_ID,
+        errors: [{ code: 131026, title: "Message undeliverable" }],
+      },
+      // No error at all still means it did not arrive.
+      { id: "wamid.BARE", status: "failed", timestamp: String(SENT_S), recipient_id: WA_ID },
+    ],
+  }));
+
+  assert.deepEqual(failures, [
+    { mid: "wamid.PAY", reason: "payment_needed", code: 131042, title: "Business eligibility payment issue" },
+    { mid: "wamid.WIN", reason: "window_closed", code: 131047, title: "Re-engagement message" },
+    { mid: "wamid.ODD", reason: "rejected", code: 131026, title: "Message undeliverable" },
+    { mid: "wamid.BARE", reason: "rejected" },
+  ]);
+});
+
+test("failed statuses are read from WhatsApp only, and survive odd shapes", () => {
+  assert.deepEqual(parseWhatsAppFailures({ object: "page", entry: [] }), []);
+  assert.deepEqual(parseWhatsAppFailures(null), []);
+  for (const value of [{}, { statuses: "x" }, { statuses: [null, { status: "failed" }, { id: "wamid.X", status: "read" }] }]) {
+    assert.deepEqual(parseWhatsAppFailures(whatsappPayload(value)), []);
+  }
 });
 
 test("survives WhatsApp payloads that are not shaped as expected", () => {

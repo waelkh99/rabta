@@ -11,7 +11,7 @@
 
 import { createClient } from "jsr:@supabase/supabase-js@2.116.0";
 import { verifyMetaSignature } from "./signature.ts";
-import { parseComments, parseWebhookPayload } from "./parse.ts";
+import { parseComments, parseWebhookPayload, parseWhatsAppFailures } from "./parse.ts";
 import { createCommentStore, processComment } from "./comments.ts";
 import {
   autoReply,
@@ -269,6 +269,28 @@ async function processStoredEvent(
         }
       } catch (cause) {
         await log("error", "comment_failed", { event: eventId, comment: comment.externalId, error: describe(cause) });
+      }
+    }
+
+    // WhatsApp replies that were accepted and then not delivered. Marked on
+    // the message and the conversation, which goes back to waiting — see
+    // 20261213000001_reply_not_delivered.sql. Held to the same rule: one that
+    // fails is logged and the event still finishes.
+    for (const failure of parseWhatsAppFailures(payload)) {
+      try {
+        const { data: found, error } = await supabase.rpc("mark_reply_failed", {
+          p_mid: failure.mid,
+          p_reason: failure.reason,
+        });
+        if (error) throw new Error(error.message);
+        await log(found ? "warn" : "info", found ? "reply_not_delivered" : "failed_status_unmatched", {
+          event: eventId,
+          mid: failure.mid,
+          code: failure.code,
+          title: failure.title,
+        });
+      } catch (cause) {
+        await log("error", "failed_status_crashed", { event: eventId, mid: failure.mid, error: describe(cause) });
       }
     }
 

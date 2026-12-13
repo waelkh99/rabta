@@ -163,6 +163,7 @@
   "escalatedCeiling": "The assistant has reached its limit for this month",
   "escalatedUngrounded": "It nearly said something you have not written down",
   "escalatedNotSent": "Its reply could not be sent",
+  "escalatedPaymentNeeded": "Its reply was not sent: add a payment method in WhatsApp Manager",
 
   "alertWrote": "wrote to you",
   "alertHandedOver": "The assistant brought this to you",
@@ -262,6 +263,11 @@
   "sendFailedNoWindow": "You cannot reply until this customer writes to you.",
   "sendFailedDisconnected": "Your account connection has expired. Reconnect it to reply.",
   "sendFailedRejected": "The platform did not accept this reply, so it was not sent.",
+  "sendFailedPaymentNeeded": "WhatsApp did not send this reply because your WhatsApp account has no payment method. Add one in WhatsApp Manager, then send again.",
+  "replyNotDelivered": "Reply not delivered",
+  "notDeliveredPayment": "Not delivered — add a payment method in WhatsApp Manager",
+  "notDeliveredWindow": "Not delivered — the reply window had closed",
+  "notDeliveredOther": "Not delivered — WhatsApp did not deliver it",
   "sendFailedUnreachable": "Could not reach the platform. Check your connection and try again.",
   "sendFailedNotFound": "This conversation is no longer available.",
 

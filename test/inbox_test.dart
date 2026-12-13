@@ -26,6 +26,7 @@ Conversation _conversation({
   String? aiState,
   String? aiEscalationCode,
   String? aiEscalationReason,
+  String? replyFailed,
 }) {
   final inboundAt = _now.subtract(inboundAgo);
 
@@ -45,6 +46,7 @@ Conversation _conversation({
     aiState: aiState,
     aiEscalationCode: aiEscalationCode,
     aiEscalationReason: aiEscalationReason,
+    replyFailed: replyFailed,
   );
 }
 
@@ -584,6 +586,7 @@ void _arabic() {
         'window_closed',
         'no_window',
         'disconnected',
+        'payment_needed',
         'unreachable',
         'not_found',
         'rejected',
@@ -608,6 +611,22 @@ void _arabic() {
         expect(sendRefusal(ar, reason), isNot(sendRefusal(en, reason)));
         expect(sendRefusal(ar, reason), matches(RegExp(r'[؀-ۿ]')));
       }
+    });
+
+    test('a reply that was not delivered says why, in both languages', () {
+      // WhatsApp accepts a reply and can refuse it moments later. The payment
+      // case is the one the seller can fix, so it says where.
+      for (final language in [ar, en]) {
+        final payment = notDelivered(language, 'payment_needed');
+        final window = notDelivered(language, 'window_closed');
+        final other = notDelivered(language, 'rejected');
+        expect({payment, window, other}.length, 3);
+        expect(payment, contains('WhatsApp Manager'));
+        // Something new from Meta still says it did not arrive.
+        expect(notDelivered(language, 'something_new'), other);
+      }
+      expect(notDelivered(ar, 'payment_needed'), matches(RegExp(r'[؀-ۿ]')));
+      expect(notDelivered(ar, 'rejected'), isNot(notDelivered(en, 'rejected')));
     });
 
     test('a refusal we have never seen is stated plainly, not invented', () {
@@ -653,6 +672,73 @@ void _numerals() {
       );
 
       expect(escalated.awaitingReply, isTrue);
+    });
+
+    test('a reply that was not delivered puts the conversation back to waiting, '
+        'at the top, until the next reply', () {
+      // The seller replied, so by the timestamps it is answered — but the
+      // customer never received it.
+      final failed = _conversation(
+        id: 'failed',
+        inboundAgo: const Duration(hours: 1),
+        repliedAgo: const Duration(minutes: 50),
+        replyFailed: 'payment_needed',
+      );
+      expect(failed.awaitingReply, isTrue);
+
+      final order = inboxOrder([
+        _conversation(id: 'older', inboundAgo: const Duration(hours: 5)),
+        failed,
+      ], now: _now);
+      expect(order.map((c) => c.id), ['failed', 'older']);
+
+      expect(failed.copyWith(unreadCount: 0).replyFailed, 'payment_needed',
+          reason: 'opening it must not hide the problem');
+
+      final after = failed.afterReply(Message(
+        id: 'm2',
+        mid: 'mid2',
+        text: 'جربنا مرة ثانية',
+        attachments: const [],
+        inbound: false,
+        sentAt: _now,
+      ));
+      expect(after.replyFailed, isNull);
+      expect(after.awaitingReply, isFalse);
+    });
+
+    test('both marks are read from their rows', () {
+      final message = Message.fromRow({
+        'id': 'm',
+        'mid': 'wamid.1',
+        'text': 'x',
+        'attachments': <dynamic>[],
+        'direction': 'outbound',
+        'sent_at': '2026-12-13T10:00:00Z',
+        'origin': 'seller',
+        'failed_reason': 'payment_needed',
+      });
+      expect(message.failedReason, 'payment_needed');
+
+      final conversation = Conversation.fromRow({
+        'id': 'c',
+        'connected_accounts': {'platform': 'whatsapp'},
+        'unread_count': 0,
+        'reply_failed': 'rejected',
+      });
+      expect(conversation.replyFailed, 'rejected');
+    });
+
+    test('the assistant failing to send for want of a payment method says where to fix it', () {
+      final c = _conversation(
+        id: 'pay',
+        inboundAgo: const Duration(hours: 1),
+        aiState: 'escalated',
+        aiEscalationCode: 'payment_needed',
+      );
+      expect(assistantReason(en, c), en.escalatedPaymentNeeded);
+      expect(assistantReason(ar, c), ar.escalatedPaymentNeeded);
+      expect(assistantReason(ar, c), contains('WhatsApp Manager'));
     });
 
     test('a conversation the assistant answered is not waiting', () {
@@ -790,6 +876,7 @@ void _numerals() {
         'ceiling',
         'ungrounded',
         'not_sent',
+        'payment_needed',
         'no_photo',
       ];
 

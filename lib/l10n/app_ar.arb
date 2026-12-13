@@ -204,6 +204,7 @@
   "escalatedCeiling": "بلغ المساعد حدّه لهذا الشهر",
   "escalatedUngrounded": "كاد يقول ما لم تكتبه، فتوقّف",
   "escalatedNotSent": "تعذّر إرسال رده",
+  "escalatedPaymentNeeded": "لم يُرسل رده: أضف وسيلة دفع في WhatsApp Manager",
 
   "alertWrote": "راسلك",
   "@alertWrote": {
@@ -351,6 +352,23 @@
     "description": "The access token has expired. Without this the seller sees only that nothing works, and assumes business is quiet."
   },
   "sendFailedRejected": "لم تقبل المنصة هذا الرد، ولم يُرسل.",
+  "sendFailedPaymentNeeded": "لم يُرسل واتساب هذا الرد لأن حساب واتساب لا يحتوي على وسيلة دفع. أضف وسيلة دفع من WhatsApp Manager ثم أعد الإرسال.",
+  "@sendFailedPaymentNeeded": {
+    "description": "WhatsApp error 131042: past the free monthly replies, Meta charges the seller's own WhatsApp account, and refuses the reply when it has no payment method. Says where to fix it. WhatsApp Manager is Meta's product name and stays in English."
+  },
+  "replyNotDelivered": "لم يصل الرد",
+  "@replyNotDelivered": {
+    "description": "On an inbox row whose last reply WhatsApp accepted and then did not deliver. The conversation is back among those waiting for a reply."
+  },
+  "notDeliveredPayment": "لم يصل — أضف وسيلة دفع في WhatsApp Manager",
+  "@notDeliveredPayment": {
+    "description": "Under a reply bubble WhatsApp did not deliver because the seller's WhatsApp account has no payment method."
+  },
+  "notDeliveredWindow": "لم يصل — كانت نافذة الرد قد أُغلقت",
+  "notDeliveredOther": "لم يصل — لم يوصله واتساب",
+  "@notDeliveredOther": {
+    "description": "Under a reply bubble WhatsApp did not deliver, for any reason without its own sentence."
+  },
   "sendFailedUnreachable": "تعذّر الوصول إلى المنصة. تحقّق من اتصالك وحاول مرة أخرى.",
   "sendFailedNotFound": "لم تعد هذه المحادثة متاحة.",
 

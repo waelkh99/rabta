@@ -572,6 +572,10 @@ class LAr extends L {
   String get escalatedNotSent => 'تعذّر إرسال رده';
 
   @override
+  String get escalatedPaymentNeeded =>
+      'لم يُرسل رده: أضف وسيلة دفع في WhatsApp Manager';
+
+  @override
   String get alertWrote => 'راسلك';
 
   @override
@@ -832,6 +836,23 @@ class LAr extends L {
 
   @override
   String get sendFailedRejected => 'لم تقبل المنصة هذا الرد، ولم يُرسل.';
+
+  @override
+  String get sendFailedPaymentNeeded =>
+      'لم يُرسل واتساب هذا الرد لأن حساب واتساب لا يحتوي على وسيلة دفع. أضف وسيلة دفع من WhatsApp Manager ثم أعد الإرسال.';
+
+  @override
+  String get replyNotDelivered => 'لم يصل الرد';
+
+  @override
+  String get notDeliveredPayment =>
+      'لم يصل — أضف وسيلة دفع في WhatsApp Manager';
+
+  @override
+  String get notDeliveredWindow => 'لم يصل — كانت نافذة الرد قد أُغلقت';
+
+  @override
+  String get notDeliveredOther => 'لم يصل — لم يوصله واتساب';
 
   @override
   String get sendFailedUnreachable =>

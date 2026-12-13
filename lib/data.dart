@@ -30,6 +30,7 @@ class Conversation {
     this.outcome,
     this.outcomeReason,
     this.outcomeBy,
+    this.replyFailed,
   });
 
   final String id;
@@ -80,6 +81,11 @@ class Conversation {
   /// `ai` or `seller`: whose label this is.
   final String? outcomeBy;
 
+  /// Why the latest reply never reached the customer, as a code, or null.
+  /// WhatsApp accepts a reply and can refuse it moments later — see
+  /// `20261213000001_reply_not_delivered.sql`. The next reply clears it.
+  final String? replyFailed;
+
   /// The label worth drawing, or null. `undecided` is drawn as nothing.
   String? get shownOutcome =>
       outcome == null || outcome == 'undecided' ? null : outcome;
@@ -105,9 +111,12 @@ class Conversation {
   /// and files the conversation under "Answered". A customer the assistant
   /// explicitly could not help would then sit in the group the seller has
   /// stopped reading.
+  /// A reply that did not arrive is not an answer: the customer is still
+  /// waiting, whatever the last message says.
   bool get awaitingReply =>
       lastInboundAt != null &&
       (escalated ||
+          replyFailed != null ||
           (lastMessageAt != null && !lastMessageAt!.isAfter(lastInboundAt!)));
 
   /// This conversation as it stands once the seller's reply has gone.
@@ -172,6 +181,7 @@ class Conversation {
         outcome: outcome ?? this.outcome,
         outcomeReason: clearReason ? null : (outcomeReason ?? this.outcomeReason),
         outcomeBy: outcomeBy ?? this.outcomeBy,
+        replyFailed: replyFailed,
       );
 
   static DateTime? _time(dynamic value) =>
@@ -195,6 +205,7 @@ class Conversation {
         outcome: row['outcome'] as String?,
         outcomeReason: row['outcome_reason'] as String?,
         outcomeBy: row['outcome_by'] as String?,
+        replyFailed: row['reply_failed'] as String?,
       );
 }
 
@@ -1450,6 +1461,7 @@ class Message {
     required this.inbound,
     required this.sentAt,
     this.byAssistant = false,
+    this.failedReason,
   });
 
   final String id;
@@ -1470,6 +1482,10 @@ class Message {
   /// inbound rows too, where it means nothing.
   final bool byAssistant;
 
+  /// Set when Meta accepted this reply and later reported it undelivered:
+  /// `payment_needed`, `window_closed` or `rejected`.
+  final String? failedReason;
+
   factory Message.fromRow(Map<String, dynamic> row) => Message(
         id: row['id'] as String,
         mid: row['mid'] as String,
@@ -1479,6 +1495,7 @@ class Message {
         sentAt: DateTime.parse(row['sent_at'] as String).toUtc(),
         byAssistant:
             row['direction'] != 'inbound' && row['origin'] == 'ai',
+        failedReason: row['failed_reason'] as String?,
       );
 }
 
@@ -1532,7 +1549,10 @@ List<Conversation> inboxOrder(List<Conversation> all, {DateTime? now}) {
   final waiting = all.where((c) => c.awaitingReply).toList()
     ..sort((a, b) {
       if (closed(a) != closed(b)) return closed(a) ? 1 : -1;
-      if (a.escalated != b.escalated) return a.escalated ? -1 : 1;
+      // Handed over or not delivered: both need the seller to act.
+      final aUrgent = a.escalated || a.replyFailed != null;
+      final bUrgent = b.escalated || b.replyFailed != null;
+      if (aUrgent != bUrgent) return aUrgent ? -1 : 1;
       return a.lastInboundAt!.compareTo(b.lastInboundAt!);
     });
 
@@ -1751,7 +1771,7 @@ class Inbox {
           'last_message_type, last_message_at, last_inbound_at, '
           'window_expires_at, unread_count, ai_state, ai_escalation_reason, '
           'ai_escalation_code, ai_paused, outcome, outcome_reason, outcome_by, '
-          'connected_accounts!inner(platform)',
+          'reply_failed, connected_accounts!inner(platform)',
         )
         .order('last_message_at', ascending: false);
 
@@ -2442,7 +2462,7 @@ class Inbox {
   Future<List<Message>> messages(String conversationId) async {
     final rows = await _db
         .from('messages')
-        .select('id, mid, text, attachments, direction, sent_at, origin')
+        .select('id, mid, text, attachments, direction, sent_at, origin, failed_reason')
         .eq('conversation_id', conversationId)
         .order('sent_at', ascending: true);
 

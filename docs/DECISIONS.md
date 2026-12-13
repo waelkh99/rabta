@@ -3222,3 +3222,28 @@ on 6 December, after the Instagram/Messenger App Review was approved.
 New permissions, each needing App Review: `pages_read_user_content`,
 `pages_manage_engagement`, `instagram_manage_comments`. See
 `docs/APP-REVIEW-COMMENTS.md`.
+
+### 2026-12-13 — A WhatsApp reply that was not delivered says so
+
+Found 30 November: since 1 October 2026 Meta charges a seller's own WhatsApp
+account for replies past the free allowance, and refuses them (error 131042)
+when it has no payment method. Meta's prepaid-billing page says the refusal
+comes either as an error on the send or, later, as a `failed` status on the
+webhook. Inboxara ignored statuses, so a reply refused later looked sent.
+
+Asked of the owner on 13 December: mark a reply that failed after it looked
+sent, or only handle the refusal on the send. **The owner chose both.**
+
+- **On the send:** code `payment_needed`, with its own sentence saying to add
+  a payment method in WhatsApp Manager. The assistant's own send refused this
+  way hands over with the same code.
+- **Later, by status:** every `failed` status is read, not only 131042 — any
+  reply that did not arrive is one the seller must know about. The message
+  gets `failed_reason` (payment_needed, window_closed, rejected) and the bubble
+  says it did not arrive and why. The conversation gets `reply_failed`, which
+  puts it back at the top of "Waiting for a reply"; the next reply clears it.
+- **Its own column, not the assistant's escalation.** A seller's own reply can
+  fail too, and the hand-over wording ("حوّلها المساعد") would be untrue.
+- **Not marked if a later reply already went through**: that customer has an
+  answer. The bubble still carries its mark.
+- Other statuses (sent, delivered, read) are still ignored: no ticks.

@@ -1025,6 +1025,20 @@ Plan and log in `NEXT.md`.
       Button on with `--dart-define=WHATSAPP_SIGNUP=true`. Not deployed.
 - [ ] A real seller's number — unblocked (route (b), Tech Provider approved
       16 November); waits on the first seller
+- [x] A reply WhatsApp refused (DECISIONS 13 December): `payment_needed` on
+      the send; `failed` statuses read into `messages.failed_reason` and
+      `conversations.reply_failed` (migration `20261213000001`). Backend 588
+      and Flutter 298 tests pass, the new ones shown failing — 13 December
+- [x] Migration on staging, 13 December (`db push --remote`)
+- [x] **Seen** in Playwright on staging, Arabic and English, 1366 and 390: the
+      row's red "Reply not delivered" / "لم يصل الرد", the line under the
+      bubble, the conversation counted as waiting. One real test-number reply
+      marked through `mark_reply_failed`, then the mark undone. Not seen: a
+      real `failed` status from Meta (the test number cannot produce 131042),
+      and the dark theme, which is not wired up
+- [ ] Migration on production, then `meta-webhook` and `send-message`
+      deployed, then the web app — in that order: the app reads the new
+      columns and fails without them
 
 ## 16. Plans and the assistant guide — started 26 October 2026
 

@@ -1045,6 +1045,12 @@ abstract class L {
   /// **'تعذّر إرسال رده'**
   String get escalatedNotSent;
 
+  /// No description provided for @escalatedPaymentNeeded.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُرسل رده: أضف وسيلة دفع في WhatsApp Manager'**
+  String get escalatedPaymentNeeded;
+
   /// The body of a system notification. The customer's own words are deliberately not quoted: a notification shows on a locked screen and over a shared desk, and what a customer writes to a shop is theirs.
   ///
   /// In ar, this message translates to:
@@ -1530,6 +1536,36 @@ abstract class L {
   /// In ar, this message translates to:
   /// **'لم تقبل المنصة هذا الرد، ولم يُرسل.'**
   String get sendFailedRejected;
+
+  /// WhatsApp error 131042: past the free monthly replies, Meta charges the seller's own WhatsApp account, and refuses the reply when it has no payment method. Says where to fix it. WhatsApp Manager is Meta's product name and stays in English.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُرسل واتساب هذا الرد لأن حساب واتساب لا يحتوي على وسيلة دفع. أضف وسيلة دفع من WhatsApp Manager ثم أعد الإرسال.'**
+  String get sendFailedPaymentNeeded;
+
+  /// On an inbox row whose last reply WhatsApp accepted and then did not deliver. The conversation is back among those waiting for a reply.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يصل الرد'**
+  String get replyNotDelivered;
+
+  /// Under a reply bubble WhatsApp did not deliver because the seller's WhatsApp account has no payment method.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يصل — أضف وسيلة دفع في WhatsApp Manager'**
+  String get notDeliveredPayment;
+
+  /// No description provided for @notDeliveredWindow.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يصل — كانت نافذة الرد قد أُغلقت'**
+  String get notDeliveredWindow;
+
+  /// Under a reply bubble WhatsApp did not deliver, for any reason without its own sentence.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يصل — لم يوصله واتساب'**
+  String get notDeliveredOther;
 
   /// No description provided for @sendFailedUnreachable.
   ///
