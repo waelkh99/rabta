@@ -117,8 +117,8 @@ for Playwright is headed, and the owner signs in to it.
   case — never submit it.
 - **WhatsApp error 131042 — built and seen on staging 13 Dec, not deployed**
   (CHECKLIST §15). Both cases: refused on the send, and a `failed` status after
-  it looked sent. Next: production in the order the checklist gives —
-  migration, then `meta-webhook` and `send-message` (owner), then the web app. Original note:
+  it looked sent. **Production migration applied 13 Dec** (checked). Next:
+  `meta-webhook` and `send-message` deployed by the owner, then the web app. Original note:
   **WhatsApp error 131042 (no payment method) is not handled** (found 30 Nov).
   Since 1 Oct 2026 Meta charges replies inside the 24-hour window beyond 1,000
   a month per number, billed to the seller's own WhatsApp account (Tech

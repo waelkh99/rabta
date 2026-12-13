@@ -1036,9 +1036,12 @@ Plan and log in `NEXT.md`.
       marked through `mark_reply_failed`, then the mark undone. Not seen: a
       real `failed` status from Meta (the test number cannot produce 131042),
       and the dark theme, which is not wired up
-- [ ] Migration on production, then `meta-webhook` and `send-message`
-      deployed, then the web app — in that order: the app reads the new
-      columns and fails without them
+- [x] Migration on production, 13 December, through the Management API in one
+      transaction with its version recorded; checked after: latest
+      `20261213000001`, both columns, the trigger, sellers cannot call
+      `mark_reply_failed`
+- [ ] `meta-webhook` and `send-message` deployed to production (owner), then
+      the web app — the app reads the new columns and fails without them
 
 ## 16. Plans and the assistant guide — started 26 October 2026
 
