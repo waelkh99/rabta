@@ -1,6 +1,7 @@
 # App Review: comments
 
-**Ready to submit, 13 December 2026.** All three permissions were tested end to
+**Submitted 14 December 2026** by the owner, all three permissions in one
+submission. **Ready to submit, 13 December 2026.** All three permissions were tested end to
 end on production that day: Facebook (a photo post on Rabta App) and Instagram
 (a post on djangus_w) — a comment arriving, public reply, like (Facebook),
 hide and show, private reply, delete. What is left is recording and the form.

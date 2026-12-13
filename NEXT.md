@@ -758,3 +758,7 @@ source linked.
   reviewed; the owner is submitting the App Review**
   (`docs/APP-REVIEW-COMMENTS.md`). Staging still holds the sample post
   `demo-post-lastcomment` (account `demo-staging-page`) — remove it.
+- 2026-12-14 — **Comments App Review submitted** by the owner (all three
+  permissions). The demo shop's password had changed and the owner put the
+  new one in the reviewer instructions: `DEMO_PASSWORD` in
+  `supabase/.env.prod` may now be stale — ask the owner before relying on it.

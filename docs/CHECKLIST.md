@@ -1147,6 +1147,6 @@ Plan and log in `NEXT.md`.
       ops_log and `connected_accounts`, 6 December
 - [x] Sample comments in the production demo shop (`docs/STATUS.md`), **seen**
       on inboxara.app
-- [ ] App Review for the three comment permissions — **ready 13 December**:
+- [ ] App Review for the three comment permissions — **submitted 14 December** (owner); was ready 13 December:
       form text, two recording scripts and reviewer instructions in
       `docs/APP-REVIEW-COMMENTS.md`; owner to record and submit
