@@ -744,3 +744,8 @@ source linked.
   (`demo-post-lastcomment`, account `demo-staging-page`) — open it, set that
   comment's `deleted_at`, and the header should say "No comments". Remove the
   sample after.
+- 2026-12-13 — **Instagram deletes:** Instagram's webhook says nothing when a
+  comment is deleted or hidden in its app (production logs). Opening an
+  Instagram post now asks Instagram after each of its comments by id
+  (`comment-action`, `action: "sync"`). Needs `comment-action` deployed to
+  production; then see it with a real comment deleted on Instagram.

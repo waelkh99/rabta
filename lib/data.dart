@@ -2481,6 +2481,20 @@ class Inbox {
     }
   }
 
+  /// Asks Instagram what became of an Instagram post's comments: its webhook
+  /// reports new comments only, never a delete or a hide made in the app.
+  /// Returns how many changed. Never throws: the post is shown as stored.
+  Future<int> syncPost(String postId) async {
+    try {
+      final answer = await _db.functions.invoke('comment-action', body: {'post': postId, 'action': 'sync'});
+      final data = answer.data;
+      final changed = data is Map ? data['changed'] : null;
+      return changed is int ? changed : 0;
+    } catch (_) {
+      return 0;
+    }
+  }
+
   Future<List<Message>> messages(String conversationId) async {
     final rows = await _db
         .from('messages')

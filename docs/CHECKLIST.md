@@ -1130,6 +1130,12 @@ Plan and log in `NEXT.md`.
 - [x] `20261213000002` on production 13 December (Management API, checked:
       both triggers, the one reply left behind cleaned up), web app deployed
       (95a0b6bf; inboxara.app serves it)
+- [ ] A comment deleted or hidden in the Instagram app is caught when its
+      post is opened (DECISIONS 13 December; `comment-action` sync, 6 tests
+      shown failing) — **built, not yet seen**: needs `comment-action`
+      deployed to production and a real Instagram comment deleted there
+- [ ] The open post's header says "No comments" once its last is deleted
+      (`reopened()`, 2 tests) — **built, not yet seen**
 - [x] Production migration, 6 December, through the Management API in one
       transaction with its version recorded: tables, row level security, both
       triggers, realtime and `granted_scopes` checked after

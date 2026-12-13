@@ -3275,3 +3275,23 @@ worked. Two notes and a request:
   Facebook posts carry the Facebook mark, not Messenger's.
 - **Not taken:** a "You replied" marker (offered; the 6 December decision of
   no waiting/done state stands).
+
+### 2026-12-13 — Instagram comments are checked with Instagram when their post is opened
+
+- **Found:** a comment deleted in the Instagram app stayed in Inboxara.
+  Production's `webhook_events` showed why: Instagram's `comments` webhook
+  sends new comments only, nothing on delete or hide (Meta's reference does
+  not say either way). Facebook's `feed` sends `remove`, `hide` and `unhide`,
+  and those were all applied.
+- **Decided with the owner (option 1 of 3):** opening an Instagram post asks
+  Instagram what became of its comments (`comment-action` with
+  `action: "sync"`, `functions/comment-action/sync.ts`). Deleted ones go;
+  hidden states are corrected. Not taken: a background check every few
+  minutes (API calls for every post of every shop), or leaving it.
+- **Asked by id, not by listing the post's comments**, because Meta does not
+  say whether the list includes hidden comments, and a hidden one missing
+  from it would read as deleted. A batch call asks after up to 50 ids; only
+  "does not exist" (code 100, subcode 33) counts as deleted. Any other
+  failure changes nothing. The newest 200 comments of a post are asked after.
+- **Cost:** the list's comment count for an Instagram post is stale until the
+  post is opened.

@@ -119,10 +119,18 @@ class _CommentsPageState extends State<CommentsPage> {
     if (view == CommentsView.newest) _load();
   }
 
-  void _openPost(Post post, {String? focus}) => setState(() {
-        _open = post;
-        _focus = focus;
+  void _openPost(Post post, {String? focus}) {
+    setState(() {
+      _open = post;
+      _focus = focus;
+    });
+    // Instagram tells us nothing of a comment deleted or hidden in its app.
+    if (post.platform == 'instagram') {
+      widget.inbox.syncPost(post.id).then((changed) {
+        if (changed > 0 && mounted) _load();
       });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

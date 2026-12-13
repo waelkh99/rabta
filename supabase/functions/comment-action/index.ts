@@ -24,6 +24,7 @@ import {
   type CommentRow,
   readActionResult,
 } from "./action.ts";
+import { readSyncAnswer, type Seen, type StoredComment, SYNC_BATCH, SYNC_MOST, syncChanges, syncRequests } from "./sync.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
@@ -40,11 +41,16 @@ Deno.serve(async (request: Request) => {
   const authorization = request.headers.get("Authorization") ?? "";
   if (!authorization) return refuse("not_found", 401, cors);
 
-  let body: { comment?: string; action?: string; text?: string };
+  let body: { comment?: string; post?: string; action?: string; text?: string };
   try {
     body = await request.json();
   } catch {
     return refuse("rejected", 400, cors);
+  }
+
+  if (body.action === "sync") {
+    if (!body.post) return refuse("not_found", 404, cors);
+    return await sync(body.post, authorization, cors);
   }
 
   const action = body.action as Action;
@@ -202,6 +208,86 @@ async function record(
     case "unlike":
       return await update({ liked: action === "like" });
   }
+}
+
+// Opening an Instagram post asks Instagram what became of its comments; see
+// sync.ts. Answers ok with how many rows changed, or a refusal code.
+async function sync(postId: string, authorization: string, cors: Record<string, string>): Promise<Response> {
+  const seller = createClient(SUPABASE_URL, ANON_KEY, {
+    auth: { persistSession: false },
+    global: { headers: { Authorization: authorization } },
+  });
+
+  // As the seller: someone else's post is simply not there.
+  const { data: post } = await seller
+    .from("posts")
+    .select("id, workspace_id, account_id, connected_accounts!inner(platform)")
+    .eq("id", postId)
+    .maybeSingle();
+  const found = post as unknown as {
+    id: string;
+    workspace_id: string;
+    account_id: string;
+    connected_accounts: { platform: string };
+  } | null;
+  if (!found) return refuse("not_found", 404, cors);
+  // Facebook reports deletes and hides itself.
+  if (found.connected_accounts.platform !== "instagram") return json({ ok: true, changed: 0 }, 200, cors);
+
+  const { data: rows, error } = await service
+    .from("comments")
+    .select("id, external_id, hidden")
+    .eq("post_id", found.id)
+    .is("deleted_at", null)
+    .order("sent_at", { ascending: false })
+    .limit(SYNC_MOST);
+  if (error) return refuse("unreachable", 502, cors);
+  const stored: StoredComment[] = (rows ?? []).map((r: { id: string; external_id: string; hidden: boolean }) => ({
+    id: r.id,
+    externalId: r.external_id,
+    hidden: r.hidden,
+  }));
+  if (!stored.length) return json({ ok: true, changed: 0 }, 200, cors);
+
+  const { data: token } = await service
+    .from("account_tokens")
+    .select("access_token")
+    .eq("account_id", found.account_id)
+    .maybeSingle();
+  if (!token) return refuse("disconnected", 409, cors);
+
+  const ids = stored.map((c) => c.externalId);
+  const seen = new Map<string, Seen>();
+  const requests = syncRequests(ids, token.access_token);
+  for (let i = 0; i < requests.length; i++) {
+    const asked = ids.slice(i * SYNC_BATCH, (i + 1) * SYNC_BATCH);
+    try {
+      const answer = await fetch(requests[i].url, requests[i].init).then((r) => r.json());
+      if (answer && !Array.isArray(answer) && answer.error) {
+        await log("warn", "comment_sync_refused", { post: found.id, detail: answer.error.message }, found.workspace_id);
+        if (answer.error.code === 190) {
+          await service.from("connected_accounts").update({ status: "needs_reconnect" }).eq("id", found.account_id);
+          return refuse("disconnected", 502, cors);
+        }
+        continue;
+      }
+      for (const [id, s] of readSyncAnswer(asked, answer)) seen.set(id, s);
+    } catch (error) {
+      await log("warn", "comment_sync_unreachable", { post: found.id, error: describe(error) }, found.workspace_id);
+    }
+  }
+
+  const changes = syncChanges(stored, seen);
+  const now = new Date().toISOString();
+  if (changes.deleted.length) {
+    await service.from("comments").update({ deleted_at: now }).in("id", changes.deleted);
+  }
+  for (const h of changes.hidden) {
+    await service.from("comments").update({ hidden: h.hidden }).eq("id", h.id);
+  }
+  const changed = changes.deleted.length + changes.hidden.length;
+  if (changed) await log("info", "comment_sync", { post: found.id, deleted: changes.deleted.length, hidden: changes.hidden.length }, found.workspace_id);
+  return json({ ok: true, changed }, 200, cors);
 }
 
 function refuse(reason: CommentRefusal, status: number, cors: Record<string, string>): Response {
