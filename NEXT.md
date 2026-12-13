@@ -730,3 +730,9 @@ source linked.
   on screen); a deleted comment left the shop's reply (fixed,
   `20261213000002`); and redraw the screen to feel familiar (done, seen on
   staging). Still to test: an ad, and Instagram.
+- 2026-12-13 — **Instagram comments end to end on production**: arrive
+  before Advanced Access, reply, hide/show, delete work; the private reply was
+  refused from the Instagram id and now goes to `/me/messages` with the Page
+  token (0c080f1, deployed by the owner) — it arrived, in Message requests.
+  **The comments App Review is ready to record and submit**
+  (`docs/APP-REVIEW-COMMENTS.md`): all three permissions in one submission.

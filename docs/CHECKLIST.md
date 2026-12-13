@@ -1118,8 +1118,9 @@ Plan and log in `NEXT.md`.
       (#200, "granular scopes for IG private reply"): sent from the Instagram
       id, which is Instagram Login's address. Now sent to `/me/messages` with
       the Page token, as Meta's Instagram messaging guide does
-- [ ] `comment-action` deployed to production (owner), then an Instagram
-      private reply tried again on a new comment
+- [x] `comment-action` deployed to production (owner); the Instagram private
+      reply then went through (Meta echoed it; it landed in Message requests,
+      as the commenter does not follow the account) — 13 December
 - [ ] A comment on **an ad**
 - [x] A deleted comment takes its replies (`20261213000002`), 4 tests shown
       failing without each trigger; staging 13 December
@@ -1140,4 +1141,6 @@ Plan and log in `NEXT.md`.
       ops_log and `connected_accounts`, 6 December
 - [x] Sample comments in the production demo shop (`docs/STATUS.md`), **seen**
       on inboxara.app
-- [ ] App Review for the three comment permissions (`docs/APP-REVIEW-COMMENTS.md`)
+- [ ] App Review for the three comment permissions — **ready 13 December**:
+      form text, two recording scripts and reviewer instructions in
+      `docs/APP-REVIEW-COMMENTS.md`; owner to record and submit
