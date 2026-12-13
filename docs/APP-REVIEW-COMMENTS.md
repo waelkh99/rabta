@@ -86,15 +86,15 @@ is not drawn.
 > business can answer customers' questions — prices, sizes, delivery — from
 > the same place as its messages. Inboxara reads only comments on the
 > connected Page's own posts and ads, and stores only posts that have
-> comments. Nothing is published or answered automatically.
+> comments. Today every action is taken by a person at the business from the Comments screen.
 
 ### `pages_manage_engagement`
 
 > From Inboxara's Comments screen, a person at the business acts on comments
 > on its own Page's posts and ads: replies publicly (`POST /{comment-id}/comments`),
 > likes (`POST /{comment-id}/likes`), hides and shows again (`is_hidden`), and
-> deletes after confirming (`DELETE /{comment-id}`). Every action is taken by a
-> person pressing a button; nothing is automated.
+> deletes after confirming (`DELETE /{comment-id}`). Today every action is
+> taken by a person at the business from the Comments screen.
 
 ### `instagram_manage_comments`
 
@@ -104,7 +104,7 @@ is not drawn.
 > From there a person at the business replies (`POST /{ig-comment-id}/replies`),
 > hides and shows again (`hide`), deletes, or sends the commenter one private
 > message (a private reply, `POST /{page-id}/messages` with the comment id).
-> Every action is taken by a person; nothing is automated.
+> Today every action is taken by a person at the business from the Comments screen.
 
 Private replies also use `pages_messaging` and `instagram_manage_messages`,
 already approved; both recordings show one anyway.
