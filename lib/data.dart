@@ -360,6 +360,28 @@ class Comment {
       );
 }
 
+/// The open post as it stands after a reload.
+///
+/// The list holds only posts that still have comments, so deleting a post's
+/// last comment drops it from the list. Kept open then, with nothing left:
+/// left as it was, its header went on saying "1 comment" (13 December).
+Post reopened(Post open, List<Post> fresh) {
+  for (final p in fresh) {
+    if (p.id == open.id) return p;
+  }
+  return Post(
+    id: open.id,
+    platform: open.platform,
+    isAd: open.isAd,
+    adTitle: open.adTitle,
+    caption: open.caption,
+    thumbnailUrl: open.thumbnailUrl,
+    permalink: open.permalink,
+    lastCommentAt: open.lastCommentAt,
+    commentCount: 0,
+  );
+}
+
 /// A post's comments as a thread: each top-level comment followed by its
 /// replies, oldest first, as Facebook and Instagram show them. A reply whose
 /// comment is not here — it predates the connection — is shown as top-level

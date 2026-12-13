@@ -736,3 +736,11 @@ source linked.
   token (0c080f1, deployed by the owner) — it arrived, in Message requests.
   **The comments App Review is ready to record and submit**
   (`docs/APP-REVIEW-COMMENTS.md`): all three permissions in one submission.
+- 2026-12-13 — **Built, not yet seen (owner paused it):** after deleting a
+  post's last comment, the open post's header kept saying "1 comment" until a
+  refresh (the list drops posts with no comments, and the open one kept its
+  old copy). Fixed by `reopened()` in `lib/data.dart`, 2 tests shown failing;
+  not deployed. To see it: staging has one sample post with one comment
+  (`demo-post-lastcomment`, account `demo-staging-page`) — open it, set that
+  comment's `deleted_at`, and the header should say "No comments". Remove the
+  sample after.

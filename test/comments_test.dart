@@ -54,6 +54,33 @@ void main() {
     });
   });
 
+  group('the open post after a reload', () {
+    Post post(String id, int count) => Post(
+          id: id,
+          platform: 'messenger',
+          isAd: false,
+          adTitle: null,
+          caption: 'Test Post',
+          thumbnailUrl: null,
+          permalink: null,
+          lastCommentAt: _now,
+          commentCount: count,
+        );
+
+    test('takes the fresh copy when the post is still listed', () {
+      expect(reopened(post('p1', 1), [post('p2', 3), post('p1', 2)]).commentCount, 2);
+    });
+
+    test('says nothing is left once its last comment is deleted', () {
+      // The list holds only posts with comments, so the post leaves it; the
+      // header said "1 comment" until a page refresh (owner, 13 December).
+      final open = reopened(post('p1', 1), [post('p2', 3)]);
+      expect(open.id, 'p1');
+      expect(open.caption, 'Test Post');
+      expect(open.commentCount, 0);
+    });
+  });
+
   group('a private reply', () {
     test('is offered once per comment, within 7 days, and never on the shop\'s own', () {
       expect(_comment('a', at: _now).canReplyPrivately(now: _now), isTrue);

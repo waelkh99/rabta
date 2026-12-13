@@ -106,11 +106,7 @@ class _CommentsPageState extends State<CommentsPage> {
         _failed = null;
         _revision++;
         final open = _open;
-        if (open != null) {
-          for (final p in posts) {
-            if (p.id == open.id) _open = p;
-          }
-        }
+        if (open != null) _open = reopened(open, posts);
       });
     } catch (error) {
       // A failed reload leaves what is on screen; only a first load shows it.
