@@ -601,6 +601,26 @@
   "commentLike": "إعجاب",
   "commentUnlike": "إلغاء الإعجاب",
   "commentHidden": "مخفي",
+  "commentHiddenFacebook": "مخفي — لا يراه إلا {name} وأصدقاؤه",
+  "@commentHiddenFacebook": {
+    "description": "Under a comment the seller hid on Facebook. Facebook keeps a hidden comment visible to its author and their friends, so a seller testing with their own account thinks hiding did nothing (owner, 13 December).",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "commentHiddenInstagram": "مخفي — لا يراه إلا {name}",
+  "@commentHiddenInstagram": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "commentMore": "المزيد",
+  "@commentMore": {
+    "description": "The ⋯ button under a comment that holds Hide and Delete."
+  },
+  "commentPostFacebook": "منشور على فيسبوك",
+  "commentPostInstagram": "منشور على إنستغرام",
+  "commentAdFacebook": "إعلان على فيسبوك",
+  "commentAdInstagram": "إعلان على إنستغرام",
+  "@commentAdInstagram": {
+    "description": "The four lines at the top of a post, saying what it is and where."
+  },
   "commentLiked": "أعجبك",
   "commentPrivateSent": "أُرسلت له رسالة خاصة",
   "commentOpenConversation": "افتح المحادثة",

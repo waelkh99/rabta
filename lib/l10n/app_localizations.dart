@@ -2767,6 +2767,48 @@ abstract class L {
   /// **'مخفي'**
   String get commentHidden;
 
+  /// Under a comment the seller hid on Facebook. Facebook keeps a hidden comment visible to its author and their friends, so a seller testing with their own account thinks hiding did nothing (owner, 13 December).
+  ///
+  /// In ar, this message translates to:
+  /// **'مخفي — لا يراه إلا {name} وأصدقاؤه'**
+  String commentHiddenFacebook(String name);
+
+  /// No description provided for @commentHiddenInstagram.
+  ///
+  /// In ar, this message translates to:
+  /// **'مخفي — لا يراه إلا {name}'**
+  String commentHiddenInstagram(String name);
+
+  /// The ⋯ button under a comment that holds Hide and Delete.
+  ///
+  /// In ar, this message translates to:
+  /// **'المزيد'**
+  String get commentMore;
+
+  /// No description provided for @commentPostFacebook.
+  ///
+  /// In ar, this message translates to:
+  /// **'منشور على فيسبوك'**
+  String get commentPostFacebook;
+
+  /// No description provided for @commentPostInstagram.
+  ///
+  /// In ar, this message translates to:
+  /// **'منشور على إنستغرام'**
+  String get commentPostInstagram;
+
+  /// No description provided for @commentAdFacebook.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعلان على فيسبوك'**
+  String get commentAdFacebook;
+
+  /// The four lines at the top of a post, saying what it is and where.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعلان على إنستغرام'**
+  String get commentAdInstagram;
+
   /// No description provided for @commentLiked.
   ///
   /// In ar, this message translates to:

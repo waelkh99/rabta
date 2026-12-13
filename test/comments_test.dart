@@ -125,6 +125,44 @@ void main() {
       expect(commentRefusal(en, 'new_from_meta'), en.commentFailedRejected);
     });
 
+    test('a post says what it is and where, four ways, in both languages', () {
+      Post post(String platform, bool ad) => Post(
+            id: 'p',
+            platform: platform,
+            isAd: ad,
+            adTitle: null,
+            caption: null,
+            thumbnailUrl: null,
+            permalink: null,
+            lastCommentAt: null,
+            commentCount: 0,
+          );
+      for (final l in [ar, en]) {
+        final said = {
+          postKind(l, post('messenger', false)),
+          postKind(l, post('messenger', true)),
+          postKind(l, post('instagram', false)),
+          postKind(l, post('instagram', true)),
+        };
+        expect(said.length, 4);
+      }
+      expect(postKind(en, post('messenger', true)), 'Facebook ad');
+      expect(postKind(ar, post('instagram', false)), contains('إنستغرام'));
+    });
+
+    test('a hidden comment says who can still see it, as each platform rules', () {
+      // Facebook shows a hidden comment to its author and their friends, so a
+      // seller testing with their own account saw "nothing happen" (13 Dec).
+      for (final l in [ar, en]) {
+        final facebook = l.commentHiddenFacebook('Sara');
+        final instagram = l.commentHiddenInstagram('Sara');
+        expect(facebook, contains('Sara'));
+        expect(instagram, contains('Sara'));
+        expect(facebook, isNot(instagram));
+      }
+      expect(ar.commentHiddenFacebook('Sara'), matches(RegExp(r'[؀-ۿ]')));
+    });
+
     test('comment counts use Arabic\'s plural forms', () {
       expect(ar.commentsCount(1), 'تعليق واحد');
       expect(ar.commentsCount(2), 'تعليقان');

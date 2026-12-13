@@ -1531,6 +1531,31 @@ class LAr extends L {
   String get commentHidden => 'مخفي';
 
   @override
+  String commentHiddenFacebook(String name) {
+    return 'مخفي — لا يراه إلا $name وأصدقاؤه';
+  }
+
+  @override
+  String commentHiddenInstagram(String name) {
+    return 'مخفي — لا يراه إلا $name';
+  }
+
+  @override
+  String get commentMore => 'المزيد';
+
+  @override
+  String get commentPostFacebook => 'منشور على فيسبوك';
+
+  @override
+  String get commentPostInstagram => 'منشور على إنستغرام';
+
+  @override
+  String get commentAdFacebook => 'إعلان على فيسبوك';
+
+  @override
+  String get commentAdInstagram => 'إعلان على إنستغرام';
+
+  @override
   String get commentLiked => 'أعجبك';
 
   @override

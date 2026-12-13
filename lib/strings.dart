@@ -210,3 +210,11 @@ String reasonLabel(L l, String? reason) => switch (reason) {
       'no_answer' => l.reason_no_answer,
       _ => l.reason_unknown,
     };
+
+/// What a post is and where, at the top of its comments: "Facebook ad".
+/// Comments from a Page arrive on the `messenger` account, which is Facebook.
+String postKind(L l, Post post) {
+  final instagram = post.platform == 'instagram';
+  if (post.isAd) return instagram ? l.commentAdInstagram : l.commentAdFacebook;
+  return instagram ? l.commentPostInstagram : l.commentPostFacebook;
+}

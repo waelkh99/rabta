@@ -724,3 +724,9 @@ source linked.
   waiting group. 588 backend and 298 Flutter tests, new ones shown failing.
   Migration pushed to staging (owner's go-ahead) and seen in Playwright, both
   languages and widths; production not yet.
+- 2026-12-13 — **First real comment on production**, on a new photo post on
+  Rabta App: every action reached Facebook. Owner's notes: hide "did nothing"
+  (Facebook shows a hidden comment to its author, who was the owner — now said
+  on screen); a deleted comment left the shop's reply (fixed,
+  `20261213000002`); and redraw the screen to feel familiar (done, seen on
+  staging). Still to test: an ad, and Instagram.

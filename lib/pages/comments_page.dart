@@ -372,7 +372,7 @@ class _Thumb extends StatelessWidget {
         border: Border.all(color: colors.line),
       ),
       alignment: Alignment.center,
-      child: PlatformIcon(platform: post.platform, size: size / 2.6),
+      child: PlatformIcon(platform: _mark(post), size: size / 2.6),
     );
     final url = post.thumbnailUrl;
     final picture = url == null
@@ -395,7 +395,7 @@ class _Thumb extends StatelessWidget {
         clipBehavior: Clip.none,
         children: [
           picture,
-          PositionedDirectional(bottom: -3, end: -4, child: PlatformBadge(platform: post.platform)),
+          PositionedDirectional(bottom: -3, end: -4, child: PlatformBadge(platform: _mark(post))),
         ],
       ),
     );
@@ -696,31 +696,42 @@ class _PostThreadState extends State<_PostThread> {
             // No back control of its own: on a phone the page's back arrow
             // closes the post first (the PopScope above), and two arrows
             // stacked one under the other read as two different ways out.
-            padding: const EdgeInsetsDirectional.fromSTEB(24, 12, 20, 12),
+            padding: const EdgeInsetsDirectional.fromSTEB(24, 16, 20, 16),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _Thumb(post: post, size: 64),
+                _Thumb(post: post, size: 72),
                 const SizedBox(width: 16),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (post.isAd) ...[
-                        Row(children: [
-                          const _AdBadge(),
-                          if (post.adTitle != null && post.adTitle != title) ...[
-                            const SizedBox(width: 8),
+                      // What it is and where, in words: "Facebook ad", "Instagram post".
+                      Row(
+                        children: [
+                          PlatformIcon(platform: _mark(post), size: 14),
+                          const SizedBox(width: 6),
+                          Text(
+                            postKind(context.l, post),
+                            style: Style.meta.copyWith(color: colors.ink, fontWeight: FontWeight.w700),
+                          ),
+                          if (post.isAd && post.adTitle != null && post.adTitle != title) ...[
+                            Text(' · ', style: Style.meta.copyWith(color: colors.muted)),
                             Flexible(
                               child: _ownText(context, post.adTitle!, Style.meta.copyWith(color: colors.muted), maxLines: 1),
                             ),
                           ],
-                        ]),
-                        const SizedBox(height: 6),
-                      ],
+                        ],
+                      ),
+                      const SizedBox(height: 6),
                       title == null
                           ? Text(context.l.commentPostUntitled, style: Style.preview.copyWith(color: colors.muted))
-                          : _ownText(context, title, Style.preview.copyWith(color: colors.ink), maxLines: 3),
+                          : _ownText(context, title, Style.message.copyWith(color: colors.ink), maxLines: 4),
+                      const SizedBox(height: 6),
+                      Text(
+                        context.l.commentsCount(post.commentCount),
+                        style: Style.meta.copyWith(color: colors.muted),
+                      ),
                     ],
                   ),
                 ),
@@ -773,6 +784,10 @@ class _PostThreadState extends State<_PostThread> {
   }
 }
 
+/// One comment, drawn the way Facebook and Instagram draw it, so a seller
+/// knows it on sight: a round picture, the name and words in a bubble, and
+/// the actions as small words underneath. The ones used on every comment stay
+/// in view; Hide and Delete wait behind ⋯, a tap further from a mistake.
 class _CommentTile extends StatelessWidget {
   const _CommentTile({
     super.key,
@@ -806,68 +821,65 @@ class _CommentTile extends StatelessWidget {
     final c = comment;
     final name = c.fromShop ? l.commentShop : (c.authorName ?? l.commentSomeone);
     final facebook = platform == 'messenger';
+    final quiet = Style.meta.copyWith(color: colors.muted);
 
-    final actions = <Widget>[
-      if (!c.fromShop) _ActionButton(label: l.commentReply, icon: Icons.reply, onTap: onReply, active: target?.private == false),
-      if (c.canReplyPrivately())
-        _ActionButton(label: l.commentReplyPrivately, icon: Icons.mail_outline, onTap: onPrivate, active: target?.private == true),
-      if (!c.fromShop)
-        _ActionButton(
-          label: c.hidden ? l.commentUnhide : l.commentHide,
-          icon: c.hidden ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-          onTap: () => onAction(c.hidden ? 'unhide' : 'hide'),
-        ),
+    final bubble = Container(
+      padding: const EdgeInsets.fromLTRB(14, 9, 14, 10),
+      decoration: BoxDecoration(
+        color: c.fromShop ? colors.accentSoft : colors.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: focused ? colors.accent : colors.line, width: focused ? 1.5 : 1),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            name,
+            textDirection: nameLayout(context, name).direction,
+            style: Style.meta.copyWith(color: colors.ink, fontWeight: FontWeight.w700),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          if (c.text != null) ...[
+            const SizedBox(height: 2),
+            _ownText(context, c.text!, Style.message.copyWith(color: colors.ink)),
+          ],
+        ],
+      ),
+    );
+
+    final links = <Widget>[
+      Text(waitedFor(context, c.sentAt), style: quiet),
       if (facebook && !c.fromShop)
-        _ActionButton(
-          label: c.liked ? l.commentUnlike : l.commentLike,
-          icon: c.liked ? Icons.thumb_up : Icons.thumb_up_outlined,
+        _Link(
+          label: c.liked ? l.commentLiked : l.commentLike,
+          active: c.liked,
           onTap: () => onAction(c.liked ? 'unlike' : 'like'),
         ),
-      _ActionButton(label: l.commentDelete, icon: Icons.delete_outline, onTap: () => onAction('delete'), danger: true),
+      if (!c.fromShop) _Link(label: l.commentReply, active: target?.private == false, onTap: onReply),
+      if (c.canReplyPrivately())
+        _Link(label: l.commentReplyPrivately, active: target?.private == true, onTap: onPrivate),
+      _MoreMenu(comment: c, onAction: onAction),
     ];
 
     return Padding(
-      padding: EdgeInsetsDirectional.only(start: isReply ? 36 : 0, bottom: 10),
-      child: Opacity(
-        opacity: c.hidden ? 0.55 : 1,
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(14, 12, 14, 6),
-          decoration: BoxDecoration(
-            color: c.fromShop ? colors.accentSoft : colors.surface,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: focused ? colors.accent : colors.line, width: focused ? 1.5 : 1),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      name,
-                      textDirection: nameLayout(context, name).direction,
-                      textAlign: nameLayout(context, name).align,
-                      style: Style.name.copyWith(color: colors.ink, fontWeight: FontWeight.w700),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  if (c.hidden) _Chip(icon: Icons.visibility_off_outlined, label: l.commentHidden),
-                  if (c.liked) _Chip(icon: Icons.thumb_up, label: l.commentLiked),
-                  const SizedBox(width: 8),
-                  Text(waitedFor(context, c.sentAt), style: Style.meta.copyWith(color: colors.muted)),
-                ],
-              ),
-              if (c.text != null) ...[
-                const SizedBox(height: 6),
-                _ownText(context, c.text!, Style.message.copyWith(color: colors.ink)),
-              ],
-              if (c.attachmentUrl != null) ...[
-                const SizedBox(height: 8),
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(10),
+      // Under the comment it answers, past that comment's picture.
+      padding: EdgeInsetsDirectional.only(start: isReply ? 46 : 0, bottom: isReply ? 10 : 16),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _Face(name: name, shop: c.fromShop, size: isReply ? 28 : 36),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Opacity(opacity: c.hidden ? 0.5 : 1, child: bubble),
+                if (c.attachmentUrl != null) ...[
+                  const SizedBox(height: 6),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
                     child: Image.network(
                       c.attachmentUrl!,
                       height: 140,
@@ -875,106 +887,173 @@ class _CommentTile extends StatelessWidget {
                       errorBuilder: (_, _, _) => const SizedBox.shrink(),
                     ),
                   ),
+                ],
+                // Said in full, because Meta's own rule surprises: the person
+                // who wrote it still sees it, so to them nothing has changed.
+                if (c.hidden)
+                  _Note(
+                    icon: Icons.visibility_off_outlined,
+                    text: facebook ? l.commentHiddenFacebook(ownDirection(name)) : l.commentHiddenInstagram(ownDirection(name)),
+                    color: colors.muted,
+                  ),
+                if (c.privateReplyAt != null)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(start: 6, top: 4),
+                    child: Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 4,
+                      children: [
+                        Icon(Icons.mark_email_read_outlined, size: 14, color: colors.accent),
+                        Text(l.commentPrivateSent, style: Style.meta.copyWith(color: colors.accent)),
+                        if (c.privateReplyConversationId != null)
+                          _Link(
+                            label: l.commentOpenConversation,
+                            active: true,
+                            onTap: () => onConversation(c.privateReplyConversationId!),
+                          ),
+                      ],
+                    ),
+                  ),
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 6, top: 2),
+                  child: busy
+                      ? Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          child: SizedBox(
+                            width: 14,
+                            height: 14,
+                            child: CircularProgressIndicator(strokeWidth: 1.6, color: colors.muted),
+                          ),
+                        )
+                      : Wrap(
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 14,
+                          children: links,
+                        ),
                 ),
               ],
-              if (c.privateReplyAt != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Wrap(
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 4,
-                    children: [
-                      Icon(Icons.mark_email_read_outlined, size: 14, color: colors.accent),
-                      Text(l.commentPrivateSent, style: Style.meta.copyWith(color: colors.accent)),
-                      if (c.privateReplyConversationId != null)
-                        TextButton(
-                          onPressed: () => onConversation(c.privateReplyConversationId!),
-                          style: TextButton.styleFrom(
-                            visualDensity: VisualDensity.compact,
-                            padding: const EdgeInsets.symmetric(horizontal: 6),
-                          ),
-                          child: Text(
-                            l.commentOpenConversation,
-                            style: Style.meta.copyWith(color: colors.accent, fontWeight: FontWeight.w700),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              const SizedBox(height: 4),
-              busy
-                  ? Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      child: Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: SizedBox(
-                          width: 14,
-                          height: 14,
-                          child: CircularProgressIndicator(strokeWidth: 1.6, color: colors.muted),
-                        ),
-                      ),
-                    )
-                  : Wrap(spacing: 2, runSpacing: 0, children: actions),
-            ],
+            ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Chip extends StatelessWidget {
-  const _Chip({required this.icon, required this.label});
-
-  final IconData icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.rabta;
-    return Padding(
-      padding: const EdgeInsetsDirectional.only(start: 6),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 12, color: colors.muted),
-          const SizedBox(width: 3),
-          Text(label, style: Style.meta.copyWith(color: colors.muted)),
         ],
       ),
     );
   }
 }
 
-class _ActionButton extends StatelessWidget {
-  const _ActionButton({
-    required this.label,
-    required this.icon,
-    required this.onTap,
-    this.active = false,
-    this.danger = false,
-  });
+/// A round picture: the first letter of a customer's name, or the shop's own
+/// mark on its replies. Meta sends no picture with a comment.
+class _Face extends StatelessWidget {
+  const _Face({required this.name, required this.shop, required this.size});
 
-  final String label;
-  final IconData icon;
-  final VoidCallback onTap;
-  final bool active;
-  final bool danger;
+  final String name;
+  final bool shop;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.rabta;
-    final color = danger ? colors.urgent : active ? colors.accent : colors.muted;
-    return TextButton.icon(
-      onPressed: onTap,
-      icon: Icon(icon, size: 15, color: color),
-      label: Text(label, style: Style.meta.copyWith(color: color, fontWeight: active ? FontWeight.w700 : null)),
-      style: TextButton.styleFrom(
-        visualDensity: VisualDensity.compact,
-        padding: const EdgeInsets.symmetric(horizontal: 8),
+    final letter = name.trim().isEmpty ? '?' : name.trim().characters.first.toUpperCase();
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: shop ? colors.accent : colors.accentSoft,
+        shape: BoxShape.circle,
+      ),
+      child: shop
+          ? Icon(Icons.storefront_outlined, size: size * 0.5, color: colors.onAccent)
+          : Text(letter, style: Style.name.copyWith(color: colors.ink, fontSize: size * 0.42, fontWeight: FontWeight.w700)),
+    );
+  }
+}
+
+/// An action as a word under the bubble, as Meta's apps draw them.
+class _Link extends StatelessWidget {
+  const _Link({required this.label, required this.onTap, this.active = false});
+
+  final String label;
+  final VoidCallback onTap;
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.rabta;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(6),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
+        child: Text(
+          label,
+          style: Style.meta.copyWith(color: active ? colors.accent : colors.ink, fontWeight: FontWeight.w700),
+        ),
       ),
     );
   }
+}
+
+/// Hide and Delete: the actions that change what customers see, kept one tap
+/// further away than answering.
+class _MoreMenu extends StatelessWidget {
+  const _MoreMenu({required this.comment, required this.onAction});
+
+  final Comment comment;
+  final ValueChanged<String> onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.rabta;
+    final l = context.l;
+    final c = comment;
+
+    PopupMenuItem<String> item(String value, IconData icon, String label, Color color) => PopupMenuItem(
+          value: value,
+          child: Row(
+            children: [
+              Icon(icon, size: 18, color: color),
+              const SizedBox(width: 10),
+              Text(label, style: Style.preview.copyWith(color: color)),
+            ],
+          ),
+        );
+
+    return PopupMenuButton<String>(
+      tooltip: l.commentMore,
+      onSelected: onAction,
+      padding: EdgeInsets.zero,
+      icon: Icon(Icons.more_horiz, size: 20, color: colors.muted),
+      style: IconButton.styleFrom(visualDensity: VisualDensity.compact),
+      itemBuilder: (context) => [
+        if (!c.fromShop)
+          c.hidden
+              ? item('unhide', Icons.visibility_outlined, l.commentUnhide, colors.ink)
+              : item('hide', Icons.visibility_off_outlined, l.commentHide, colors.ink),
+        item('delete', Icons.delete_outline, l.commentDelete, colors.urgent),
+      ],
+    );
+  }
+}
+
+class _Note extends StatelessWidget {
+  const _Note({required this.icon, required this.text, required this.color});
+
+  final IconData icon;
+  final String text;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsetsDirectional.only(start: 6, top: 4),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(padding: const EdgeInsets.only(top: 1), child: Icon(icon, size: 14, color: color)),
+            const SizedBox(width: 5),
+            Flexible(child: Text(text, style: Style.meta.copyWith(color: color))),
+          ],
+        ),
+      );
 }
 
 class _CommentComposer extends StatefulWidget {
@@ -1149,3 +1228,8 @@ OutlineInputBorder _border(Color color, [double width = 1]) => OutlineInputBorde
       borderRadius: BorderRadius.circular(22),
       borderSide: BorderSide(color: color, width: width),
     );
+
+/// The brand a post wears. A Page's account is stored as `messenger`, for its
+/// messages, but its posts are Facebook's, and the Messenger mark on a post
+/// read as a message.
+String _mark(Post post) => post.platform == 'messenger' ? 'facebook' : post.platform;

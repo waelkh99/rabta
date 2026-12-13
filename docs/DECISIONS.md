@@ -3247,3 +3247,31 @@ sent, or only handle the refusal on the send. **The owner chose both.**
 - **Not marked if a later reply already went through**: that customer has an
   answer. The bubble still carries its mark.
 - Other statuses (sent, delivered, read) are still ignored: no ticks.
+
+### 2026-12-13 — Comments after the first real test: replies go with their comment, and the screen looks like Meta's
+
+The owner tested comments end to end on production on 13 December (a new
+photo post on the Rabta App Page). Reply, like, private reply and delete
+worked. Two notes and a request:
+
+- **"Hide does nothing."** It did: Meta confirmed the hide and the show-again.
+  Facebook keeps a hidden comment visible to its author and their friends
+  (Instagram, to its author), and the owner wrote the test comment from their
+  own account. Not a bug; the screen now says it under a hidden comment —
+  "Hidden — only {name} and their friends can see it".
+- **Deleting a comment left the shop's reply.** Meta deletes the replies with
+  the comment but reports only the comment. Fixed in the database
+  (`20261213000002`): a deleted comment's replies are deleted with it, from
+  either route, and a reply arriving after its comment was deleted is stored
+  deleted. Replies already left behind were cleaned up by the same migration.
+- **The interface, asked of the owner with options:** they chose replies under
+  their comment and tidier actions, and asked that it feel familiar, with clear
+  post details and straightforward actions. So a comment is drawn as Facebook
+  and Instagram draw one: a round picture, the name and words in a bubble, and
+  actions as words underneath — time, Like (Facebook), Reply, Private message.
+  Hide and Delete moved behind ⋯. Replies are indented under their comment
+  with the shop's mark. The post's header says what it is and where ("Facebook
+  ad", "Instagram post"), with the caption to four lines and the count.
+  Facebook posts carry the Facebook mark, not Messenger's.
+- **Not taken:** a "You replied" marker (offered; the 6 December decision of
+  no waiting/done state stands).

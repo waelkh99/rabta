@@ -1108,9 +1108,17 @@ Plan and log in `NEXT.md`.
       `pages_manage_engagement` and `pages_read_user_content`; both ticked in
       login configuration 1063344539629710 with `instagram_manage_comments`;
       `feed` and `comments` webhook fields ticked — 6 December
-- [ ] End to end **on production** (the webhooks point there) with the owner's
-      own Page and Instagram: a comment on a post and on an ad arrives; reply,
-      private reply, hide, delete, like — each checked on Facebook/Instagram
+- [x] End to end **on production**, Facebook post, 13 December (owner): the
+      post and a comment arrived (`feed`, stored in 6 s, `is_ad` false from
+      `promotion_status: inactive`); reply, like, private reply, hide/show and
+      delete reached Facebook (each confirmed by Meta's own webhook)
+- [ ] The same on **an ad**, and on **Instagram**
+- [x] A deleted comment takes its replies (`20261213000002`), 4 tests shown
+      failing without each trigger; staging 13 December
+- [x] Comments screen redrawn the way Meta draws comments (DECISIONS 13
+      December); **seen** on staging with the demo comments copied over,
+      Arabic and English, 1366 and 390; samples removed after
+- [ ] `20261213000002` on production, and the web app deployed
 - [x] Production migration, 6 December, through the Management API in one
       transaction with its version recorded: tables, row level security, both
       triggers, realtime and `granted_scopes` checked after

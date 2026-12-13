@@ -1533,6 +1533,31 @@ class LEn extends L {
   String get commentHidden => 'Hidden';
 
   @override
+  String commentHiddenFacebook(String name) {
+    return 'Hidden — only $name and their friends can see it';
+  }
+
+  @override
+  String commentHiddenInstagram(String name) {
+    return 'Hidden — only $name can see it';
+  }
+
+  @override
+  String get commentMore => 'More';
+
+  @override
+  String get commentPostFacebook => 'Facebook post';
+
+  @override
+  String get commentPostInstagram => 'Instagram post';
+
+  @override
+  String get commentAdFacebook => 'Facebook ad';
+
+  @override
+  String get commentAdInstagram => 'Instagram ad';
+
+  @override
   String get commentLiked => 'Liked';
 
   @override
